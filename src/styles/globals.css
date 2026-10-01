@@ -252,6 +252,17 @@
   }
 }
 
+/* same ring for a wrapper around a native control, e.g. an input with slots */
+@utility focus-ring-within {
+  outline-color: var(--color-focus);
+  outline-offset: 2px;
+
+  &:focus-within {
+    outline-style: solid;
+    outline-width: 2px;
+  }
+}
+
 @layer base {
   *,
   ::before,
