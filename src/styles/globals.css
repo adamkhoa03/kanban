@@ -267,6 +267,11 @@
     color-scheme: dark;
   }
 
+  /* Lucide renders stroke-width="2"; the design calls for 1.5 everywhere */
+  .lucide {
+    stroke-width: 1.5;
+  }
+
   body {
     background-color: var(--color-bg);
     color: var(--color-text);
