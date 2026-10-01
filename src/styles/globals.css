@@ -21,6 +21,7 @@
 @import '@radix-ui/colors/violet-dark.css';
 @import '@radix-ui/colors/pink.css';
 @import '@radix-ui/colors/pink-dark.css';
+@import '@radix-ui/colors/black-alpha.css';
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -55,12 +56,14 @@
   --elevation-lg:
     0 10px 38px -10px rgb(22 23 24 / 0.35),
     0 10px 20px -15px rgb(22 23 24 / 0.2);
+  --overlay: var(--black-a6);
 }
 
 /* shadows vanish on dark surfaces; raised surfaces keep their border instead */
 .dark {
   --elevation-sm: 0 0 transparent;
   --elevation-lg: 0 0 transparent;
+  --overlay: var(--black-a8);
 }
 
 /* inline so utilities follow the variable when the theme flips */
@@ -208,6 +211,7 @@
   --color-text: var(--gray-12);
   --color-text-muted: var(--gray-11);
   --color-focus: var(--accent-8);
+  --color-overlay: var(--overlay);
 
   --font-sans: 'Inter Variable', system-ui, sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -239,6 +243,40 @@
   --shadow-*: initial;
   --shadow-sm: var(--elevation-sm);
   --shadow-lg: var(--elevation-lg);
+}
+
+/* motion from DESIGN section 4; transforms only run under motion-safe */
+@theme {
+  --animate-fade-in: fade-in 200ms var(--ease-out);
+  --animate-fade-out: fade-out 200ms var(--ease-out);
+  --animate-dialog-in: dialog-in 200ms var(--ease-out);
+  --animate-dialog-out: dialog-out 200ms var(--ease-out);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
+
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+  }
 }
 
 /* color and offset sit on the resting state so transition-colors has nothing to fade */
