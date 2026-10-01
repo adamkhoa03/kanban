@@ -17,6 +17,7 @@ const SCALES = [
 ];
 
 const TYPE_SCALE = [
+  { className: 'text-2xs', label: 'text-2xs 9/12 (avatar only)' },
   { className: 'text-xs', label: 'text-xs 11/16' },
   { className: 'text-sm', label: 'text-sm 12/16' },
   { className: 'text-base', label: 'text-base 13/20' },
