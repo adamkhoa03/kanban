@@ -1,5 +1,9 @@
 function App() {
-  return <h1>Kanban</h1>;
+  return (
+    <main className="p-8">
+      <h1 className="text-xl font-semibold">Kanban</h1>
+    </main>
+  );
 }
 
 export default App;
