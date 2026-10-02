@@ -8,12 +8,14 @@ export { useCreateCard } from './hooks/useCreateCard';
 export { useDeleteCard } from './hooks/useDeleteCard';
 export { useMoveCard } from './hooks/useMoveCard';
 export { useRenameCard } from './hooks/useRenameCard';
+export { useRepositionCards } from './hooks/useRepositionCards';
 export {
   archiveCard,
   moveCard,
   newCard,
   removeCard,
   renameCard,
+  repositionCards,
   upsertCard,
 } from './reducers';
 export { cardsByList } from './selectors';

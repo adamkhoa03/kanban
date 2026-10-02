@@ -46,4 +46,17 @@ export const listsApi = {
     const { error } = await supabase.from('lists').delete().eq('id', listId);
     if (error) throw new ApiError(error.code, error.message);
   },
+  // Rewrites every list position in one request, see cardsApi.reposition
+  async reposition(lists: List[]): Promise<void> {
+    const { error } = await supabase.from('lists').upsert(
+      lists.map((list) => ({
+        id: list.id,
+        board_id: list.boardId,
+        title: list.title,
+        position: list.position,
+      })),
+      { onConflict: 'id' },
+    );
+    if (error) throw new ApiError(error.code, error.message);
+  },
 };

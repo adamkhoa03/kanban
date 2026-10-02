@@ -64,4 +64,19 @@ export const cardsApi = {
     const { error } = await supabase.from('cards').delete().eq('id', cardId);
     if (error) throw new ApiError(error.code, error.message);
   },
+  // Rewrites the positions of a whole list in one request. The other columns
+  // ride along because an upsert has to carry every required column.
+  async reposition(cards: Card[]): Promise<void> {
+    const { error } = await supabase.from('cards').upsert(
+      cards.map((card) => ({
+        id: card.id,
+        list_id: card.listId,
+        board_id: card.boardId,
+        title: card.title,
+        position: card.position,
+      })),
+      { onConflict: 'id' },
+    );
+    if (error) throw new ApiError(error.code, error.message);
+  },
 };

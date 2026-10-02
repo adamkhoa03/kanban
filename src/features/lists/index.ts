@@ -11,6 +11,7 @@ export { useCreateList } from './hooks/useCreateList';
 export { useDeleteList } from './hooks/useDeleteList';
 export { useMoveList } from './hooks/useMoveList';
 export { useRenameList } from './hooks/useRenameList';
+export { useRepositionLists } from './hooks/useRepositionLists';
 export {
   moveList,
   newList,

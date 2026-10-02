@@ -61,3 +61,20 @@ export function removeList(board: BoardDetail, listId: string): BoardDetail {
     cards: board.cards.filter((card) => card.listId !== listId),
   };
 }
+
+// New keys for some lists, as rebalance hands them out
+export function repositionLists(
+  board: BoardDetail,
+  lists: List[],
+): BoardDetail {
+  const positions = new Map(lists.map((list) => [list.id, list.position]));
+  return {
+    ...board,
+    lists: board.lists
+      .map((list) => {
+        const position = positions.get(list.id);
+        return position === undefined ? list : { ...list, position };
+      })
+      .sort(byPosition),
+  };
+}

@@ -3,8 +3,8 @@ import { http, HttpResponse } from 'msw';
 import { db, isTableName, persistDb, type TableName } from '../data';
 
 // Just enough of PostgREST for the queries the api layer sends: eq/neq/in/is
-// filters, order, limit, embedded children in `select`, single-object Accept
-// and the Prefer header. Anything else answers 400 so a gap is loud, not silent.
+// filters, order, limit, embedded children in `select`, single-object Accept,
+// the Prefer header and upsert through `on_conflict`. Anything else answers 400 so a gap is loud, not silent.
 
 type Row = Record<string, unknown>;
 
@@ -47,7 +47,13 @@ const DEFAULTS: Partial<Record<TableName, () => Row>> = {
   labels: () => ({ id: crypto.randomUUID() }),
 };
 
-const RESERVED_PARAMS = new Set(['select', 'order', 'limit', 'offset']);
+const RESERVED_PARAMS = new Set([
+  'select',
+  'order',
+  'limit',
+  'offset',
+  'on_conflict',
+]);
 
 class RestError extends Error {
   readonly status: number;
@@ -249,15 +255,30 @@ export const restHandlers = [
       const search = new URL(request.url).searchParams;
       const select = parseSelect(search.get('select'));
       const body = (await request.json()) as Row | Row[];
-      const inserted = (Array.isArray(body) ? body : [body]).map((input) => ({
-        ...DEFAULTS[table]?.(),
-        ...input,
-      }));
-      (db[table] as Row[]).push(...inserted);
+      const inputs = Array.isArray(body) ? body : [body];
+      const rows = db[table] as Row[];
+      // Upsert: a row already there on the conflict columns takes the payload's
+      // columns only, the way ON CONFLICT DO UPDATE SET ... = excluded.* does
+      const conflictKeys = request.headers
+        .get('prefer')
+        ?.includes('resolution=merge-duplicates')
+        ? (search.get('on_conflict') ?? 'id').split(',')
+        : null;
+      const written = inputs.map((input) => {
+        const existing = conflictKeys
+          ? rows.find((row) =>
+              conflictKeys.every((key) => row[key] === input[key]),
+            )
+          : undefined;
+        if (existing) return Object.assign(existing, input);
+        const row = { ...DEFAULTS[table]?.(), ...input };
+        rows.push(row);
+        return row;
+      });
       persistDb();
       return respond(
         request,
-        inserted.map((row) => project(table, row, select)),
+        written.map((row) => project(table, row, select)),
         201,
       );
     }),

@@ -81,3 +81,18 @@ export function upsertCard(board: BoardDetail, card: Card): BoardDetail {
 export function removeCard(board: BoardDetail, cardId: string): BoardDetail {
   return { ...board, cards: board.cards.filter((card) => card.id !== cardId) };
 }
+
+// New keys for some cards, as rebalance hands them out
+export function repositionCards(
+  board: BoardDetail,
+  cards: Card[],
+): BoardDetail {
+  const positions = new Map(cards.map((card) => [card.id, card.position]));
+  return {
+    ...board,
+    cards: board.cards.map((card) => {
+      const position = positions.get(card.id);
+      return position === undefined ? card : { ...card, position };
+    }),
+  };
+}
