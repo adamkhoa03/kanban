@@ -8,11 +8,12 @@ import {
   renameCard,
   upsertCard,
 } from '@/features/cards';
-import { removeList, renameList } from '@/features/lists';
+import { moveList, removeList, renameList } from '@/features/lists';
 import { buildBoardDetail, buildCard, buildList } from '@/test/factories';
 
 import { BoardColumn } from './BoardColumn';
 import { BoardDndContext } from './BoardDndContext';
+import { BoardLists } from './BoardLists';
 import type { BoardActions } from './types';
 import { useDragHandlers } from './useDragHandlers';
 
@@ -38,13 +39,14 @@ const initialBoard = buildBoardDetail({
   ],
 });
 
-// Drag cards around, add, rename, archive or delete; everything is applied to
-// local state through the same reducers the app uses
+// Drag cards and columns around, add, rename, archive or delete; everything
+// is applied to local state through the same reducers the app uses
 function Playground() {
   const [board, setBoard] = useState(initialBoard);
   const dnd = useDragHandlers({
     board,
     onMove: (input) => setBoard((current) => moveCard(current, input)),
+    onMoveList: (input) => setBoard((current) => moveList(current, input)),
   });
   const actions: BoardActions = {
     renameList: (input) => setBoard((current) => renameList(current, input)),
@@ -59,16 +61,18 @@ function Playground() {
   };
 
   return (
-    <BoardDndContext activeCard={dnd.activeCard} handlers={dnd.handlers}>
+    <BoardDndContext active={dnd.active} handlers={dnd.handlers}>
       <div className="flex h-96 items-start gap-3">
-        {board.lists.map((list) => (
-          <BoardColumn
-            key={list.id}
-            list={list}
-            cards={dnd.groups.get(list.id) ?? []}
-            actions={actions}
-          />
-        ))}
+        <BoardLists lists={dnd.lists}>
+          {dnd.lists.map((list) => (
+            <BoardColumn
+              key={list.id}
+              list={list}
+              cards={dnd.groups.get(list.id) ?? []}
+              actions={actions}
+            />
+          ))}
+        </BoardLists>
       </div>
     </BoardDndContext>
   );

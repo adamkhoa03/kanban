@@ -11,11 +11,12 @@ import {
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import type { ReactNode } from 'react';
 
-import { CardItem } from '@/features/cards/components/CardItem';
-import type { Card } from '@/features/cards';
+import { Badge } from '@/components/ui/badge';
+import { CardItem } from '@/features/cards';
+import { ListColumn, ListColumnBody, ListColumnHeader } from '@/features/lists';
 
 import { boardCollision } from './collision';
-import type { DragHandlers } from './useDragHandlers';
+import type { ActiveItem, DragHandlers } from './useDragHandlers';
 
 // Card motion from DESIGN section 4
 const dropAnimation: DropAnimation = {
@@ -24,13 +25,13 @@ const dropAnimation: DropAnimation = {
 };
 
 type BoardDndContextProps = {
-  activeCard: Card | null;
+  active: ActiveItem | null;
   handlers: DragHandlers;
   children: ReactNode;
 };
 
 export function BoardDndContext({
-  activeCard,
+  active,
   handlers,
   children,
 }: BoardDndContextProps) {
@@ -51,7 +52,26 @@ export function BoardDndContext({
     >
       {children}
       <DragOverlay dropAnimation={dropAnimation}>
-        {activeCard ? <CardItem card={activeCard} overlay /> : null}
+        {active?.type === 'card' && <CardItem card={active.card} overlay />}
+        {active?.type === 'list' && (
+          // A travelling column tilts a degree (DESIGN section 6.3)
+          <ListColumn
+            list={active.list}
+            className="shadow-lg motion-safe:rotate-1"
+          >
+            <ListColumnHeader>
+              <h2 className="min-w-0 flex-1 truncate text-base font-medium">
+                {active.list.title}
+              </h2>
+              <Badge>{active.cards.length}</Badge>
+            </ListColumnHeader>
+            <ListColumnBody>
+              {active.cards.map((card) => (
+                <CardItem key={card.id} card={card} />
+              ))}
+            </ListColumnBody>
+          </ListColumn>
+        )}
       </DragOverlay>
     </DndContext>
   );

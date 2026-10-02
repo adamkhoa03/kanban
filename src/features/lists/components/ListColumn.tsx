@@ -6,11 +6,14 @@ import type { List } from '../types';
 
 type ListColumnProps = ComponentProps<'section'> & {
   list: List;
+  // The slot a column left behind while it is being dragged: same size, no content
+  placeholder?: boolean;
 };
 
 // Presentational column; the board attaches its drop target through `ref`
 export function ListColumn({
   list,
+  placeholder = false,
   className,
   children,
   ...props
@@ -20,6 +23,8 @@ export function ListColumn({
       aria-label={list.title}
       className={cn(
         'flex max-h-full w-68 shrink-0 flex-col rounded-lg bg-gray-2 p-2',
+        placeholder &&
+          'border border-dashed border-gray-7 bg-transparent *:invisible',
         className,
       )}
       {...props}

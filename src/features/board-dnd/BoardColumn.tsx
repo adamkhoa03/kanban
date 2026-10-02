@@ -1,8 +1,9 @@
-import { useDroppable } from '@dnd-kit/core';
 import {
   SortableContext,
+  useSortable,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
 import { useMemo } from 'react';
 
 import { Badge } from '@/components/ui/badge';
@@ -17,8 +18,11 @@ import {
 } from '@/features/lists';
 import { useInlineEdit } from '@/hooks/useInlineEdit';
 
+import { ListDragHandle } from './ListDragHandle';
 import { SortableCard } from './SortableCard';
 import type { BoardActions, ListDropData } from './types';
+
+const transition = { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' };
 
 type BoardColumnProps = {
   list: List;
@@ -26,12 +30,22 @@ type BoardColumnProps = {
   actions: BoardActions;
 };
 
-// A column on the live board: the whole column accepts drops, so a card let go
-// anywhere inside it (header, gap below the last card) still lands in the list
+// A column on the live board. The whole column accepts card drops, so a card
+// let go anywhere inside it (header, gap below the last card) still lands in
+// the list; the header is also where the column itself is picked up.
 export function BoardColumn({ list, cards, actions }: BoardColumnProps) {
-  const { setNodeRef } = useDroppable({
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    setActivatorNodeRef,
+    transform,
+    transition: activeTransition,
+    isDragging,
+  } = useSortable({
     id: list.id,
     data: { type: 'list', list } satisfies ListDropData,
+    transition,
   });
   const titleEdit = useInlineEdit({
     value: list.title,
@@ -49,8 +63,21 @@ export function BoardColumn({ list, cards, actions }: BoardColumnProps) {
   const ids = useMemo(() => shown.map((card) => card.id), [shown]);
 
   return (
-    <ListColumn ref={setNodeRef} list={list}>
-      <ListColumnHeader>
+    <ListColumn
+      ref={setNodeRef}
+      list={list}
+      placeholder={isDragging}
+      style={{
+        transform: CSS.Translate.toString(transform),
+        transition: activeTransition,
+      }}
+    >
+      <ListColumnHeader className="cursor-move" {...listeners}>
+        <ListDragHandle
+          ref={setActivatorNodeRef}
+          title={list.title}
+          {...attributes}
+        />
         <ListTitle title={list.title} edit={titleEdit} />
         <Badge>{cards.length}</Badge>
         <ListMenu

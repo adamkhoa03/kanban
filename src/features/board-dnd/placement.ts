@@ -1,6 +1,7 @@
 import { arrayMove } from '@dnd-kit/sortable';
 
 import type { Card } from '@/features/cards';
+import type { List, MoveListInput } from '@/features/lists';
 
 import { positionBetween } from './position';
 
@@ -77,6 +78,28 @@ export function dropPlacement(
 
   return {
     listId: target.listId,
+    position: positionBetween(
+      before?.position ?? null,
+      after?.position ?? null,
+    ),
+  };
+}
+
+// Where a list lands after being dropped on `overId`; null when it stays put
+export function listPlacement(
+  lists: List[],
+  listId: string,
+  overId: string,
+): MoveListInput | null {
+  const from = lists.findIndex((list) => list.id === listId);
+  const to = lists.findIndex((list) => list.id === overId);
+  if (from === -1 || to === -1 || from === to) return null;
+
+  const ordered = arrayMove(lists, from, to);
+  const before = ordered[to - 1] ?? null;
+  const after = ordered[to + 1] ?? null;
+  return {
+    listId,
     position: positionBetween(
       before?.position ?? null,
       after?.position ?? null,

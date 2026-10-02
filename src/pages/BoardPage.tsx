@@ -5,6 +5,7 @@ import { Header } from '@/components/layout/Header';
 import {
   BoardColumn,
   BoardDndContext,
+  BoardLists,
   useDragHandlers,
   type BoardActions,
 } from '@/features/board-dnd';
@@ -21,6 +22,7 @@ import {
   newList,
   useCreateList,
   useDeleteList,
+  useMoveList,
   useRenameList,
 } from '@/features/lists';
 import { cn } from '@/lib/utils';
@@ -29,8 +31,13 @@ export function Component() {
   // The route loader already rejected a missing id
   const { boardId } = useParams<'boardId'>();
   const { board } = useBoard(boardId!);
-  const move = useMoveCard(board.id);
-  const dnd = useDragHandlers({ board, onMove: move.mutateAsync });
+  const moveCard = useMoveCard(board.id);
+  const moveList = useMoveList(board.id);
+  const dnd = useDragHandlers({
+    board,
+    onMove: moveCard.mutateAsync,
+    onMoveList: moveList.mutateAsync,
+  });
 
   const createList = useCreateList(board.id);
   const renameList = useRenameList(board.id);
@@ -49,7 +56,7 @@ export function Component() {
     deleteCard: deleteCard.mutate,
   };
 
-  const empty = board.lists.length === 0;
+  const empty = dnd.lists.length === 0;
 
   return (
     <div className="flex h-dvh flex-col">
@@ -70,21 +77,23 @@ export function Component() {
           <h1 className="font-medium">{board.name}</h1>
         </nav>
       </Header>
-      <BoardDndContext activeCard={dnd.activeCard} handlers={dnd.handlers}>
+      <BoardDndContext active={dnd.active} handlers={dnd.handlers}>
         <main
           className={cn(
             'flex min-h-0 flex-1 gap-3 overflow-x-auto p-3',
             empty ? 'items-center justify-center' : 'items-start',
           )}
         >
-          {board.lists.map((list) => (
-            <BoardColumn
-              key={list.id}
-              list={list}
-              cards={dnd.groups.get(list.id) ?? []}
-              actions={actions}
-            />
-          ))}
+          <BoardLists lists={dnd.lists}>
+            {dnd.lists.map((list) => (
+              <BoardColumn
+                key={list.id}
+                list={list}
+                cards={dnd.groups.get(list.id) ?? []}
+                actions={actions}
+              />
+            ))}
+          </BoardLists>
           <AddListForm
             variant={empty ? 'empty' : 'inline'}
             onCreate={(title) => createList.mutate(newList(board, title))}

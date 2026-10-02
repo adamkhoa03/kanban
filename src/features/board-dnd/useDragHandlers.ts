@@ -12,10 +12,12 @@ import {
   type Card,
   type MoveCardInput,
 } from '@/features/cards';
+import { moveList, type List, type MoveListInput } from '@/features/lists';
 
 import {
   applyPreview,
   dropPlacement,
+  listPlacement,
   locateCard,
   type Preview,
 } from './placement';
@@ -23,20 +25,35 @@ import { dragDataOf } from './types';
 
 type Options = {
   board: BoardDetail;
-  // Resolves (or rejects) once the move has settled on the server
+  // Each resolves (or rejects) once the move has settled on the server
   onMove: (input: MoveCardInput) => Promise<unknown> | void;
+  onMoveList: (input: MoveListInput) => Promise<unknown> | void;
 };
+
+// What travels with the pointer
+export type ActiveItem =
+  { type: 'card'; card: Card } | { type: 'list'; list: List; cards: Card[] };
+
+// Errors are the caller's to show; here a move only ends its landing state
+function hold(move: Promise<unknown> | void, release: () => void) {
+  Promise.resolve(move)
+    .catch(() => undefined)
+    .finally(release);
+}
 
 // Headless drag logic. Inside one list dnd-kit's sortable strategy animates the
 // shuffle on its own; only a hover over another list is previewed here, by
 // rendering the card in that list, so the gap opens where it will land.
-export function useDragHandlers({ board, onMove }: Options) {
+// Lists sort the same way among themselves.
+export function useDragHandlers({ board, onMove, onMoveList }: Options) {
   const [activeCard, setActiveCard] = useState<Card | null>(null);
+  const [activeList, setActiveList] = useState<List | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
   // The drop just made, shown until the cache has caught up with it. Without
-  // this the card would flash back to its old slot for a frame and the drop
+  // this the item would flash back to its old slot for a frame and the drop
   // animation would aim there.
   const [landing, setLanding] = useState<MoveCardInput | null>(null);
+  const [listLanding, setListLanding] = useState<MoveListInput | null>(null);
 
   const groups = useMemo(() => {
     const settled = landing ? moveCard(board, landing) : board;
@@ -44,14 +61,33 @@ export function useDragHandlers({ board, onMove }: Options) {
     return activeCard ? applyPreview(stored, activeCard, preview) : stored;
   }, [board, landing, activeCard, preview]);
 
+  const lists = useMemo(
+    () => (listLanding ? moveList(board, listLanding).lists : board.lists),
+    [board, listLanding],
+  );
+
+  const active = useMemo<ActiveItem | null>(() => {
+    if (activeCard) return { type: 'card', card: activeCard };
+    if (activeList) {
+      return {
+        type: 'list',
+        list: activeList,
+        cards: groups.get(activeList.id) ?? [],
+      };
+    }
+    return null;
+  }, [activeCard, activeList, groups]);
+
   const reset = () => {
     setActiveCard(null);
+    setActiveList(null);
     setPreview(null);
   };
 
   const onDragStart = ({ active }: DragStartEvent) => {
     const data = dragDataOf(active);
     if (data?.type === 'card') setActiveCard(data.card);
+    else if (data?.type === 'list') setActiveList(data.list);
   };
 
   const onDragOver = ({ active, over }: DragOverEvent) => {
@@ -78,9 +114,20 @@ export function useDragHandlers({ board, onMove }: Options) {
 
   const onDragEnd = ({ over }: DragEndEvent) => {
     const card = activeCard;
+    const list = activeList;
     const data = dragDataOf(over);
     reset();
-    if (!card || !data) return;
+    if (!data) return;
+
+    if (list) {
+      if (data.type !== 'list') return;
+      const placement = listPlacement(lists, list.id, data.list.id);
+      if (!placement) return;
+      setListLanding(placement);
+      hold(onMoveList(placement), () => setListLanding(null));
+      return;
+    }
+    if (!card) return;
 
     // Let go over its own slot: the card stays where the preview put it
     const overCard = data.type === 'card' ? data.card : null;
@@ -92,17 +139,15 @@ export function useDragHandlers({ board, onMove }: Options) {
 
     const input = { cardId: card.id, ...placement };
     setLanding(input);
-    // Errors are the caller's to show; here they only end the landing state
-    Promise.resolve(onMove(input))
-      .catch(() => undefined)
-      .finally(() => setLanding(null));
+    hold(onMove(input), () => setLanding(null));
   };
 
   const onDragCancel = () => reset();
 
   return {
-    activeCard,
+    active,
     groups,
+    lists,
     handlers: { onDragStart, onDragOver, onDragEnd, onDragCancel },
   };
 }

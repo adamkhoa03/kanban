@@ -26,6 +26,8 @@ export function ListTitle({ title, edit }: ListTitleProps) {
         size="sm"
         aria-label="List title"
         className="min-w-0 flex-1"
+        // The header around it drags the column; selecting text here must not
+        onPointerDown={(event) => event.stopPropagation()}
         {...edit.inputProps}
       />
     );
