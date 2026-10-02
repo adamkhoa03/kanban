@@ -6,6 +6,7 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
+  type Announcements,
   type DropAnimation,
 } from '@dnd-kit/core';
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
@@ -15,6 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { CardItem } from '@/features/cards';
 import { ListColumn, ListColumnBody, ListColumnHeader } from '@/features/lists';
 
+import { screenReaderInstructions } from './announcements';
 import { boardCollision } from './collision';
 import type { ActiveItem, DragHandlers } from './useDragHandlers';
 
@@ -26,12 +28,14 @@ const dropAnimation: DropAnimation = {
 
 type BoardDndContextProps = {
   active: ActiveItem | null;
+  announcements: Announcements;
   handlers: DragHandlers;
   children: ReactNode;
 };
 
 export function BoardDndContext({
   active,
+  announcements,
   handlers,
   children,
 }: BoardDndContextProps) {
@@ -47,6 +51,7 @@ export function BoardDndContext({
     <DndContext
       sensors={sensors}
       collisionDetection={boardCollision}
+      accessibility={{ announcements, screenReaderInstructions }}
       measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
       {...handlers}
     >

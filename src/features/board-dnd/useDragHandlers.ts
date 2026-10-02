@@ -14,6 +14,7 @@ import {
 } from '@/features/cards';
 import { moveList, type List, type MoveListInput } from '@/features/lists';
 
+import { boardAnnouncements } from './announcements';
 import {
   applyPreview,
   dropPlacement,
@@ -77,6 +78,11 @@ export function useDragHandlers({ board, onMove, onMoveList }: Options) {
     }
     return null;
   }, [activeCard, activeList, groups]);
+
+  const announcements = useMemo(
+    () => boardAnnouncements({ lists, groups, active }),
+    [lists, groups, active],
+  );
 
   const reset = () => {
     setActiveCard(null);
@@ -146,6 +152,7 @@ export function useDragHandlers({ board, onMove, onMoveList }: Options) {
 
   return {
     active,
+    announcements,
     groups,
     lists,
     handlers: { onDragStart, onDragOver, onDragEnd, onDragCancel },

@@ -77,7 +77,11 @@ export function Component() {
           <h1 className="font-medium">{board.name}</h1>
         </nav>
       </Header>
-      <BoardDndContext active={dnd.active} handlers={dnd.handlers}>
+      <BoardDndContext
+        active={dnd.active}
+        announcements={dnd.announcements}
+        handlers={dnd.handlers}
+      >
         <main
           className={cn(
             'flex min-h-0 flex-1 gap-3 overflow-x-auto p-3',

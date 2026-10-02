@@ -61,7 +61,11 @@ function Playground() {
   };
 
   return (
-    <BoardDndContext active={dnd.active} handlers={dnd.handlers}>
+    <BoardDndContext
+      active={dnd.active}
+      announcements={dnd.announcements}
+      handlers={dnd.handlers}
+    >
       <div className="flex h-96 items-start gap-3">
         <BoardLists lists={dnd.lists}>
           {dnd.lists.map((list) => (
