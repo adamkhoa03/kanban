@@ -40,12 +40,12 @@ create table public.lists (
   unique (id, board_id)
 );
 
--- board_id is denormalized for realtime filters; the composite key keeps it
--- equal to the board of the card's list
+-- board_id is denormalized for realtime filters and for embedding cards under a
+-- board; the composite key keeps it equal to the board of the card's list
 create table public.cards (
   id uuid primary key default gen_random_uuid(),
   list_id uuid not null,
-  board_id uuid not null,
+  board_id uuid not null references public.boards (id) on delete cascade,
   title text not null,
   description text,
   due_at timestamptz,
