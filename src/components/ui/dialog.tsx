@@ -1,25 +1,17 @@
-import { cva, type VariantProps } from 'class-variance-authority';
+import type { VariantProps } from 'class-variance-authority';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import type { ComponentProps } from 'react';
 
 import { cn } from '@/lib/utils';
 
+import {
+  dialogContentVariants,
+  dialogOverlayClassName,
+} from './dialog-surface';
+
 export const Dialog = DialogPrimitive.Root;
 export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
-
-const dialogContentVariants = cva(
-  'fixed top-1/2 left-1/2 z-50 flex max-h-[calc(100dvh-32px)] w-[calc(100vw-32px)] -translate-1/2 flex-col gap-4 overflow-y-auto rounded-lg border bg-bg p-4 text-text shadow-lg outline-none motion-safe:data-[state=closed]:animate-dialog-out motion-safe:data-[state=open]:animate-dialog-in motion-reduce:data-[state=closed]:animate-fade-out motion-reduce:data-[state=open]:animate-fade-in',
-  {
-    variants: {
-      size: {
-        md: 'max-w-140',
-        lg: 'max-w-190',
-      },
-    },
-    defaultVariants: { size: 'md' },
-  },
-);
 
 type DialogContentProps = ComponentProps<typeof DialogPrimitive.Content> &
   VariantProps<typeof dialogContentVariants>;
@@ -31,7 +23,7 @@ export function DialogContent({
 }: DialogContentProps) {
   return (
     <DialogPrimitive.Portal>
-      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-overlay data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />
+      <DialogPrimitive.Overlay className={dialogOverlayClassName} />
       <DialogPrimitive.Content
         className={cn(dialogContentVariants({ size }), className)}
         {...props}
