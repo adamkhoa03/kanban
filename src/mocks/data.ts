@@ -107,10 +107,45 @@ function seed(): Db {
   };
 }
 
-export const db: Db = seed();
+// Offline development keeps its data across reloads, so a move survives a
+// refresh the way it would against a real backend. Bump the version when the
+// seed changes shape and stale data is thrown away. Tests run with the mock
+// transport off and always start from the seed.
+const STORAGE_KEY = 'kanban:mock-db';
+const SEED_VERSION = 1;
+const persistent = import.meta.env.VITE_API_MOCK === 'true';
+
+function load(): Db {
+  if (!persistent) return seed();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const stored = raw
+      ? (JSON.parse(raw) as { version: number; db: Db })
+      : null;
+    return stored?.version === SEED_VERSION ? stored.db : seed();
+  } catch {
+    return seed();
+  }
+}
+
+export const db: Db = load();
+
+// Called by the handlers after every write
+export function persistDb() {
+  if (!persistent) return;
+  try {
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ version: SEED_VERSION, db }),
+    );
+  } catch {
+    // Storage full or blocked: the change lives until the next reload
+  }
+}
 
 export function resetDb() {
   Object.assign(db, seed());
+  if (persistent) localStorage.removeItem(STORAGE_KEY);
 }
 
 export function isTableName(name: string): name is TableName {

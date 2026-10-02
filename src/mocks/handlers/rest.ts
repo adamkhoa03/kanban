@@ -1,6 +1,6 @@
 import { http, HttpResponse } from 'msw';
 
-import { db, isTableName, type TableName } from '../data';
+import { db, isTableName, persistDb, type TableName } from '../data';
 
 // Just enough of PostgREST for the queries the api layer sends: eq/neq/in/is
 // filters, order, limit, embedded children in `select`, single-object Accept
@@ -254,6 +254,7 @@ export const restHandlers = [
         ...input,
       }));
       (db[table] as Row[]).push(...inserted);
+      persistDb();
       return respond(
         request,
         inserted.map((row) => project(table, row, select)),
@@ -270,6 +271,7 @@ export const restHandlers = [
       const patch = (await request.json()) as Row;
       const targets = applyFilters(db[table], search);
       for (const row of targets) Object.assign(row, patch);
+      persistDb();
       return respond(
         request,
         targets.map((row) => project(table, row, select)),
@@ -286,6 +288,7 @@ export const restHandlers = [
       const targets = new Set(applyFilters(db[table], search));
       const rows = db[table] as Row[];
       db[table] = rows.filter((row) => !targets.has(row)) as never;
+      persistDb();
       return respond(
         request,
         [...targets].map((row) => project(table, row, select)),
