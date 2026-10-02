@@ -6,9 +6,18 @@ import {
   BoardColumn,
   BoardDndContext,
   useDragHandlers,
+  type BoardActions,
 } from '@/features/board-dnd';
 import { useBoard } from '@/features/boards';
 import { useMoveCard } from '@/features/cards';
+import {
+  AddListForm,
+  newList,
+  useCreateList,
+  useDeleteList,
+  useRenameList,
+} from '@/features/lists';
+import { cn } from '@/lib/utils';
 
 export function Component() {
   // The route loader already rejected a missing id
@@ -16,6 +25,16 @@ export function Component() {
   const { board } = useBoard(boardId!);
   const move = useMoveCard(board.id);
   const dnd = useDragHandlers({ board, onMove: move.mutateAsync });
+
+  const createList = useCreateList(board.id);
+  const renameList = useRenameList(board.id);
+  const deleteList = useDeleteList(board.id);
+  const actions: BoardActions = {
+    renameList: renameList.mutate,
+    deleteList: deleteList.mutate,
+  };
+
+  const empty = board.lists.length === 0;
 
   return (
     <div className="flex h-dvh flex-col">
@@ -37,14 +56,24 @@ export function Component() {
         </nav>
       </Header>
       <BoardDndContext activeCard={dnd.activeCard} handlers={dnd.handlers}>
-        <main className="flex min-h-0 flex-1 gap-3 overflow-x-auto p-3">
+        <main
+          className={cn(
+            'flex min-h-0 flex-1 gap-3 overflow-x-auto p-3',
+            empty ? 'items-center justify-center' : 'items-start',
+          )}
+        >
           {board.lists.map((list) => (
             <BoardColumn
               key={list.id}
               list={list}
               cards={dnd.groups.get(list.id) ?? []}
+              actions={actions}
             />
           ))}
+          <AddListForm
+            variant={empty ? 'empty' : 'inline'}
+            onCreate={(title) => createList.mutate(newList(board, title))}
+          />
         </main>
       </BoardDndContext>
     </div>

@@ -2,10 +2,12 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
 import { moveCard } from '@/features/cards';
+import { removeList, renameList } from '@/features/lists';
 import { buildBoardDetail, buildCard, buildList } from '@/test/factories';
 
 import { BoardColumn } from './BoardColumn';
 import { BoardDndContext } from './BoardDndContext';
+import type { BoardActions } from './types';
 import { useDragHandlers } from './useDragHandlers';
 
 const todo = buildList({ id: 'todo', title: 'To do', position: 'a0' });
@@ -30,9 +32,14 @@ const initialBoard = buildBoardDetail({
   ],
 });
 
-// Drag cards around; moves are applied to local state through the same reducer the app uses
+// Drag cards around, rename or delete lists; everything is applied to local
+// state through the same reducers the app uses
 function Playground() {
   const [board, setBoard] = useState(initialBoard);
+  const actions: BoardActions = {
+    renameList: (input) => setBoard((current) => renameList(current, input)),
+    deleteList: (listId) => setBoard((current) => removeList(current, listId)),
+  };
   const dnd = useDragHandlers({
     board,
     onMove: (input) => setBoard((current) => moveCard(current, input)),
@@ -40,12 +47,13 @@ function Playground() {
 
   return (
     <BoardDndContext activeCard={dnd.activeCard} handlers={dnd.handlers}>
-      <div className="flex h-96 gap-3">
+      <div className="flex h-96 items-start gap-3">
         {board.lists.map((list) => (
           <BoardColumn
             key={list.id}
             list={list}
             cards={dnd.groups.get(list.id) ?? []}
+            actions={actions}
           />
         ))}
       </div>

@@ -1,19 +1,16 @@
 import type { ComponentProps } from 'react';
 
-import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 
 import type { List } from '../types';
 
 type ListColumnProps = ComponentProps<'section'> & {
   list: List;
-  count: number;
 };
 
 // Presentational column; the board attaches its drop target through `ref`
 export function ListColumn({
   list,
-  count,
   className,
   children,
   ...props
@@ -27,12 +24,21 @@ export function ListColumn({
       )}
       {...props}
     >
-      <header className="flex h-9 shrink-0 items-center gap-2 px-1">
-        <h2 className="truncate text-base font-medium">{list.title}</h2>
-        <Badge>{count}</Badge>
-      </header>
       {children}
     </section>
+  );
+}
+
+// Title row; the board hangs its drag handle and menu in here
+export function ListColumnHeader({
+  className,
+  ...props
+}: ComponentProps<'header'>) {
+  return (
+    <header
+      className={cn('flex h-9 shrink-0 items-center gap-2 px-1', className)}
+      {...props}
+    />
   );
 }
 
