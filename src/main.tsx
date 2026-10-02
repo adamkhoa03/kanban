@@ -11,8 +11,8 @@ import { createAppRouter } from '@/app/router';
 
 // Dev-only: both checks are compile-time constants, so the mocks never reach a build
 if (import.meta.env.DEV && import.meta.env.VITE_API_MOCK === 'true') {
-  const { startMockApi } = await import('@/mocks/browser');
-  await startMockApi();
+  const { signInDemoUser } = await import('@/mocks/demo-session');
+  await signInDemoUser();
 }
 
 // Created once here so loaders (via createRoutes) and components share the same cache

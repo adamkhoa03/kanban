@@ -87,10 +87,5 @@
       "esbuild",
       "supabase"
     ]
-  },
-  "msw": {
-    "workerDirectory": [
-      "public"
-    ]
   }
 }
