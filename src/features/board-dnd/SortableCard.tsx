@@ -27,6 +27,7 @@ export function SortableCard({ card }: { card: Card }) {
       ref={setNodeRef}
       card={card}
       placeholder={isDragging}
+      className="cursor-move"
       style={{
         transform: CSS.Translate.toString(transform),
         transition: activeTransition,

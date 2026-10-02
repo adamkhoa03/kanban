@@ -25,7 +25,7 @@ export function CardItem({
         'focus-ring rounded-md border bg-gray-3 px-2.5 py-2 text-base transition-colors duration-120 ease-out',
         !placeholder && !overlay && 'hover:bg-gray-4 hover:shadow-sm',
         placeholder && 'border-dashed border-gray-7',
-        overlay && 'rotate-2 opacity-95 shadow-lg',
+        overlay && 'opacity-95 shadow-lg',
         className,
       )}
       {...props}
