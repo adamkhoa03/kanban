@@ -1,4 +1,4 @@
-import { QueryClient } from '@tanstack/react-query';
+import type { QueryClient } from '@tanstack/react-query';
 import {
   render,
   renderHook,
@@ -8,10 +8,11 @@ import {
 import type { ReactElement, ReactNode } from 'react';
 
 import { Providers } from '@/app/providers';
+import { createQueryClient } from '@/lib/query-client';
 
 // Retries would only slow the failure paths down
 export function createTestQueryClient() {
-  return new QueryClient({
+  return createQueryClient({
     defaultOptions: {
       queries: { retry: false },
       mutations: { retry: false },

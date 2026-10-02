@@ -3,6 +3,7 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterAll, afterEach, beforeAll } from 'vitest';
 
+import { clearToasts } from '@/lib/toast';
 import { resetDb } from '@/mocks/data';
 
 import { server } from './msw/server';
@@ -27,6 +28,7 @@ afterEach(() => {
   cleanup();
   server.resetHandlers();
   resetDb();
+  clearToasts();
 });
 
 afterAll(() => server.close());
