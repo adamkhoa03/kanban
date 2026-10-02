@@ -21,6 +21,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Tooltip } from '@/components/ui/tooltip';
 import { useMenuFollowUp } from '@/hooks/useMenuFollowUp';
+import { cn } from '@/lib/utils';
 
 import type { Card } from '../types';
 
@@ -41,12 +42,15 @@ export function CardMenu({
   className,
 }: CardMenuProps) {
   const [confirming, setConfirming] = useState(false);
+  // Tracked here because the tooltip's data-state lands on the trigger last,
+  // so the menu's own open state cannot be styled from the attribute
+  const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const followUp = useMenuFollowUp();
 
   return (
     <>
-      <DropdownMenu>
+      <DropdownMenu open={open} onOpenChange={setOpen}>
         <Tooltip content="Card actions">
           <DropdownMenuTrigger asChild>
             <Button
@@ -55,7 +59,7 @@ export function CardMenu({
               size="icon"
               aria-label={`Actions for ${card.title}`}
               icon={<Ellipsis />}
-              className={className}
+              className={cn(className, open && 'opacity-100')}
             />
           </DropdownMenuTrigger>
         </Tooltip>

@@ -76,7 +76,7 @@ export function SortableCard({ card, actions }: SortableCardProps) {
       {!edit.editing && !isDragging && (
         <CardMenu
           card={card}
-          className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 data-[state=open]:opacity-100"
+          className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
           onRename={edit.start}
           onArchive={() => actions.archiveCard(card.id)}
           onDelete={() => actions.deleteCard(card.id)}
