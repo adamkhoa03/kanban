@@ -17,7 +17,7 @@ if (import.meta.env.DEV && import.meta.env.VITE_API_MOCK === 'true') {
 
 // Created once here so loaders (via createRoutes) and components share the same cache
 const queryClient = new QueryClient();
-const router = createAppRouter();
+const router = createAppRouter(queryClient);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
