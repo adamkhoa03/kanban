@@ -6,7 +6,12 @@ import type {
 import { useMemo, useState } from 'react';
 
 import type { BoardDetail } from '@/features/boards';
-import { cardsByList, type Card, type MoveCardInput } from '@/features/cards';
+import {
+  cardsByList,
+  moveCard,
+  type Card,
+  type MoveCardInput,
+} from '@/features/cards';
 
 import {
   applyPreview,
@@ -18,7 +23,8 @@ import { dragDataOf } from './types';
 
 type Options = {
   board: BoardDetail;
-  onMove: (input: MoveCardInput) => void;
+  // Resolves (or rejects) once the move has settled on the server
+  onMove: (input: MoveCardInput) => Promise<unknown> | void;
 };
 
 // Headless drag logic. Inside one list dnd-kit's sortable strategy animates the
@@ -27,12 +33,16 @@ type Options = {
 export function useDragHandlers({ board, onMove }: Options) {
   const [activeCard, setActiveCard] = useState<Card | null>(null);
   const [preview, setPreview] = useState<Preview | null>(null);
+  // The drop just made, shown until the cache has caught up with it. Without
+  // this the card would flash back to its old slot for a frame and the drop
+  // animation would aim there.
+  const [landing, setLanding] = useState<MoveCardInput | null>(null);
 
-  const stored = useMemo(() => cardsByList(board.cards), [board.cards]);
-  const groups = useMemo(
-    () => (activeCard ? applyPreview(stored, activeCard, preview) : stored),
-    [stored, activeCard, preview],
-  );
+  const groups = useMemo(() => {
+    const settled = landing ? moveCard(board, landing) : board;
+    const stored = cardsByList(settled.cards);
+    return activeCard ? applyPreview(stored, activeCard, preview) : stored;
+  }, [board, landing, activeCard, preview]);
 
   const reset = () => {
     setActiveCard(null);
@@ -68,8 +78,8 @@ export function useDragHandlers({ board, onMove }: Options) {
 
   const onDragEnd = ({ over }: DragEndEvent) => {
     const card = activeCard;
-    reset();
     const data = dragDataOf(over);
+    reset();
     if (!card || !data) return;
 
     // Let go over its own slot: the card stays where the preview put it
@@ -78,7 +88,14 @@ export function useDragHandlers({ board, onMove }: Options) {
       listId: data.type === 'list' ? data.list.id : data.card.listId,
       cardId: overCard && overCard.id !== card.id ? overCard.id : undefined,
     });
-    if (placement) onMove({ cardId: card.id, ...placement });
+    if (!placement) return;
+
+    const input = { cardId: card.id, ...placement };
+    setLanding(input);
+    // Errors are the caller's to show; here they only end the landing state
+    Promise.resolve(onMove(input))
+      .catch(() => undefined)
+      .finally(() => setLanding(null));
   };
 
   const onDragCancel = () => reset();

@@ -15,7 +15,7 @@ export function Component() {
   const { boardId } = useParams<'boardId'>();
   const { board } = useBoard(boardId!);
   const move = useMoveCard(board.id);
-  const dnd = useDragHandlers({ board, onMove: move.mutate });
+  const dnd = useDragHandlers({ board, onMove: move.mutateAsync });
 
   return (
     <div className="flex h-dvh flex-col">
