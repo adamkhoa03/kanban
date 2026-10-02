@@ -1,18 +1,21 @@
-import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { paths } from '@/app/paths';
 import { Header } from '@/components/layout/Header';
+import {
+  BoardColumn,
+  BoardDndContext,
+  useDragHandlers,
+} from '@/features/board-dnd';
 import { useBoard } from '@/features/boards';
-import { cardsByList } from '@/features/cards';
-import { CardItem } from '@/features/cards/components/CardItem';
-import { ListColumn } from '@/features/lists/components/ListColumn';
+import { useMoveCard } from '@/features/cards';
 
 export function Component() {
   // The route loader already rejected a missing id
   const { boardId } = useParams<'boardId'>();
   const { board } = useBoard(boardId!);
-  const groups = useMemo(() => cardsByList(board.cards), [board.cards]);
+  const move = useMoveCard(board.id);
+  const dnd = useDragHandlers({ board, onMove: move.mutate });
 
   return (
     <div className="flex h-dvh flex-col">
@@ -33,18 +36,17 @@ export function Component() {
           <h1 className="font-medium">{board.name}</h1>
         </nav>
       </Header>
-      <main className="flex min-h-0 flex-1 gap-3 overflow-x-auto p-3">
-        {board.lists.map((list) => {
-          const cards = groups.get(list.id) ?? [];
-          return (
-            <ListColumn key={list.id} list={list} count={cards.length}>
-              {cards.map((card) => (
-                <CardItem key={card.id} card={card} />
-              ))}
-            </ListColumn>
-          );
-        })}
-      </main>
+      <BoardDndContext activeCard={dnd.activeCard} handlers={dnd.handlers}>
+        <main className="flex min-h-0 flex-1 gap-3 overflow-x-auto p-3">
+          {board.lists.map((list) => (
+            <BoardColumn
+              key={list.id}
+              list={list}
+              cards={dnd.groups.get(list.id) ?? []}
+            />
+          ))}
+        </main>
+      </BoardDndContext>
     </div>
   );
 }

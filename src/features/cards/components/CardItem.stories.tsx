@@ -31,6 +31,14 @@ export const LongTitle: Story = {
   },
 };
 
+export const Placeholder: Story = {
+  args: { placeholder: true },
+};
+
+export const Overlay: Story = {
+  args: { overlay: true },
+};
+
 export const Dark: Story = {
   globals: { theme: 'dark' },
 };

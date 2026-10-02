@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { CardItem } from '@/features/cards/components/CardItem';
 import { buildCard, buildList } from '@/test/factories';
 
-import { ListColumn } from './ListColumn';
+import { ListColumn, ListColumnBody } from './ListColumn';
 
 const cards = [
   buildCard({ title: 'Write launch checklist' }),
@@ -17,7 +17,13 @@ const meta = {
   args: {
     list: buildList({ title: 'To do' }),
     count: cards.length,
-    children: cards.map((card) => <CardItem key={card.id} card={card} />),
+    children: (
+      <ListColumnBody>
+        {cards.map((card) => (
+          <CardItem key={card.id} card={card} />
+        ))}
+      </ListColumnBody>
+    ),
   },
   decorators: [
     (Story) => (
@@ -34,15 +40,19 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Empty: Story = {
-  args: { count: 0, children: null },
+  args: { count: 0, children: <ListColumnBody /> },
 };
 
 export const Overflowing: Story = {
   args: {
     count: 20,
-    children: Array.from({ length: 20 }, (_, i) => (
-      <CardItem key={i} card={buildCard({ title: `Card ${i + 1}` })} />
-    )),
+    children: (
+      <ListColumnBody>
+        {Array.from({ length: 20 }, (_, i) => (
+          <CardItem key={i} card={buildCard({ title: `Card ${i + 1}` })} />
+        ))}
+      </ListColumnBody>
+    ),
   },
 };
 
