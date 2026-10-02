@@ -43,6 +43,25 @@ export default defineConfig([
       ],
     },
   },
+  {
+    // Only the api layer may talk to Supabase, see ARCHITECTURE section 1
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/features/*/api/**', 'src/features/realtime/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: ['@/lib/supabase', '**/lib/supabase'],
+              message:
+                'Import Supabase only from features/*/api or features/realtime.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   storybook.configs['flat/recommended'],
   prettier,
 ]);
