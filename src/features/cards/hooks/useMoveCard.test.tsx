@@ -1,6 +1,6 @@
 import { waitFor } from '@testing-library/react';
 import { delay, http, HttpResponse } from 'msw';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { boardQueries, type BoardDetail } from '@/features/boards';
 import { db } from '@/mocks/data';
@@ -24,6 +24,9 @@ async function setup() {
 }
 
 describe('useMoveCard', () => {
+  // The dev-only console.error of the rejected move is expected
+  afterEach(() => vi.restoreAllMocks());
+
   it('moves the card in the cache before the server answers', async () => {
     server.use(
       http.patch('*/rest/v1/cards', async () => {
@@ -53,6 +56,7 @@ describe('useMoveCard', () => {
   });
 
   it('rolls the cache back when the server rejects the move', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => undefined);
     server.use(
       http.patch('*/rest/v1/cards', () =>
         HttpResponse.json(
