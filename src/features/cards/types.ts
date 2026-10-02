@@ -8,3 +8,9 @@ export type Card = {
   position: string;
   archivedAt: string | null;
 };
+
+export type MoveCardInput = {
+  cardId: string;
+  listId: string;
+  position: string;
+};
