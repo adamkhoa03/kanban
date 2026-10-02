@@ -18,6 +18,8 @@ const buttonVariants = cva(
       size: {
         sm: 'h-7 px-2 text-base',
         md: 'h-8 px-3 text-md',
+        // Icon only: needs an aria-label and a Tooltip
+        icon: 'size-7 text-base',
       },
     },
     defaultVariants: { variant: 'primary', size: 'md' },
