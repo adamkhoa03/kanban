@@ -13,6 +13,10 @@ export const LABEL_COLORS = [
 
 export type LabelColor = (typeof LABEL_COLORS)[number];
 
+export function isLabelColor(value: string): value is LabelColor {
+  return (LABEL_COLORS as readonly string[]).includes(value);
+}
+
 export const labelColorClasses: Record<LabelColor, string> = {
   tomato: 'bg-tomato-3 text-tomato-11',
   orange: 'bg-orange-3 text-orange-11',
@@ -22,4 +26,16 @@ export const labelColorClasses: Record<LabelColor, string> = {
   blue: 'bg-blue-3 text-blue-11',
   violet: 'bg-violet-3 text-violet-11',
   pink: 'bg-pink-3 text-pink-11',
+};
+
+// Solid step 9 fill with white text, for board tiles
+export const solidColorClasses: Record<LabelColor, string> = {
+  tomato: 'bg-tomato-9 text-white hover:bg-tomato-10',
+  orange: 'bg-orange-9 text-white hover:bg-orange-10',
+  amber: 'bg-amber-9 text-white hover:bg-amber-10',
+  grass: 'bg-grass-9 text-white hover:bg-grass-10',
+  teal: 'bg-teal-9 text-white hover:bg-teal-10',
+  blue: 'bg-blue-9 text-white hover:bg-blue-10',
+  violet: 'bg-violet-9 text-white hover:bg-violet-10',
+  pink: 'bg-pink-9 text-white hover:bg-pink-10',
 };
