@@ -9,6 +9,12 @@ import { RouterProvider } from 'react-router/dom';
 import { Providers } from '@/app/providers';
 import { createAppRouter } from '@/app/router';
 
+// Dev-only: both checks are compile-time constants, so the mocks never reach a build
+if (import.meta.env.DEV && import.meta.env.VITE_API_MOCK === 'true') {
+  const { startMockApi } = await import('@/mocks/browser');
+  await startMockApi();
+}
+
 // Created once here so loaders (via createRoutes) and components share the same cache
 const queryClient = new QueryClient();
 const router = createAppRouter();

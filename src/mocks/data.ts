@@ -1,0 +1,118 @@
+import type { User } from '@supabase/supabase-js';
+
+import type { Database, Tables } from '@/types/database.types';
+
+// In-memory copy of supabase/seed.sql for offline development and tests.
+// Same ids as the seed so either backend shows the same board.
+
+export type TableName = keyof Database['public']['Tables'];
+type Db = { [K in TableName]: Tables<K>[] };
+
+const id = (n: number) =>
+  `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+
+const DEMO_USER_ID = id(1);
+const WORKSPACE_ID = id(101);
+const BOARD_ID = id(201);
+const LIST_TODO = id(301);
+const LIST_DOING = id(302);
+const LIST_DONE = id(303);
+const LABEL_BUG = id(401);
+const LABEL_DESIGN = id(402);
+
+const createdAt = '2026-01-01T00:00:00.000Z';
+
+export const DEMO_USER: User = {
+  id: DEMO_USER_ID,
+  aud: 'authenticated',
+  role: 'authenticated',
+  email: 'demo@kanban.local',
+  email_confirmed_at: createdAt,
+  app_metadata: { provider: 'email', providers: ['email'] },
+  user_metadata: { display_name: 'Demo User' },
+  identities: [],
+  created_at: createdAt,
+  updated_at: createdAt,
+  is_anonymous: false,
+};
+
+export const DEMO_LOGIN = { email: 'demo@kanban.local', password: 'demo' };
+
+function seed(): Db {
+  const card = (
+    n: number,
+    listId: string,
+    title: string,
+    position: string,
+    dueAt: string | null = null,
+  ): Tables<'cards'> => ({
+    id: id(n),
+    list_id: listId,
+    board_id: BOARD_ID,
+    title,
+    description: null,
+    due_at: dueAt,
+    position,
+    created_by: DEMO_USER_ID,
+    archived_at: null,
+  });
+  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+
+  return {
+    profiles: [
+      { id: DEMO_USER_ID, display_name: 'Demo User', avatar_url: null },
+    ],
+    workspaces: [
+      { id: WORKSPACE_ID, name: 'Demo workspace', owner_id: DEMO_USER_ID },
+    ],
+    boards: [
+      {
+        id: BOARD_ID,
+        workspace_id: WORKSPACE_ID,
+        name: 'Product launch',
+        bg: null,
+        created_by: DEMO_USER_ID,
+      },
+    ],
+    board_members: [
+      { board_id: BOARD_ID, user_id: DEMO_USER_ID, role: 'owner' },
+    ],
+    lists: [
+      { id: LIST_TODO, board_id: BOARD_ID, title: 'To do', position: 'a0' },
+      { id: LIST_DOING, board_id: BOARD_ID, title: 'Doing', position: 'a1' },
+      { id: LIST_DONE, board_id: BOARD_ID, title: 'Done', position: 'a2' },
+    ],
+    labels: [
+      { id: LABEL_BUG, board_id: BOARD_ID, name: 'Bug', color: 'tomato' },
+      { id: LABEL_DESIGN, board_id: BOARD_ID, name: 'Design', color: 'violet' },
+    ],
+    cards: [
+      card(501, LIST_TODO, 'Write launch checklist', 'a0'),
+      card(502, LIST_TODO, 'Fix login redirect', 'a1'),
+      card(503, LIST_DOING, 'Polish drag and drop', 'a0', tomorrow),
+      card(504, LIST_DONE, 'Set up CI', 'a0'),
+      card(505, LIST_DONE, 'Pick design tokens', 'a1'),
+    ],
+    card_labels: [
+      { card_id: id(502), label_id: LABEL_BUG },
+      { card_id: id(503), label_id: LABEL_DESIGN },
+      { card_id: id(505), label_id: LABEL_DESIGN },
+    ],
+    card_assignees: [{ card_id: id(503), user_id: DEMO_USER_ID }],
+    checklists: [],
+    checklist_items: [],
+    comments: [],
+    attachments: [],
+    activities: [],
+  };
+}
+
+export const db: Db = seed();
+
+export function resetDb() {
+  Object.assign(db, seed());
+}
+
+export function isTableName(name: string): name is TableName {
+  return name in db;
+}

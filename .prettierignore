@@ -1,3 +1,4 @@
 dist
 pnpm-lock.yaml
 storybook-static
+public/mockServiceWorker.js
