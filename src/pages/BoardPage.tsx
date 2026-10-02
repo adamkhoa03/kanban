@@ -9,7 +9,13 @@ import {
   type BoardActions,
 } from '@/features/board-dnd';
 import { useBoard } from '@/features/boards';
-import { useMoveCard } from '@/features/cards';
+import {
+  useArchiveCard,
+  useCreateCard,
+  useDeleteCard,
+  useMoveCard,
+  useRenameCard,
+} from '@/features/cards';
 import {
   AddListForm,
   newList,
@@ -29,9 +35,18 @@ export function Component() {
   const createList = useCreateList(board.id);
   const renameList = useRenameList(board.id);
   const deleteList = useDeleteList(board.id);
+  const createCard = useCreateCard(board.id);
+  const renameCard = useRenameCard(board.id);
+  const archiveCard = useArchiveCard(board.id);
+  const deleteCard = useDeleteCard(board.id);
   const actions: BoardActions = {
     renameList: renameList.mutate,
     deleteList: deleteList.mutate,
+    createCard: createCard.mutate,
+    renameCard: renameCard.mutate,
+    archiveCard: (cardId) =>
+      archiveCard.mutate({ cardId, archivedAt: new Date().toISOString() }),
+    deleteCard: deleteCard.mutate,
   };
 
   const empty = board.lists.length === 0;

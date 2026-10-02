@@ -1,8 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { useState } from 'react';
 
+import { useInlineEdit } from '@/hooks/useInlineEdit';
 import { buildCard } from '@/test/factories';
 
 import { CardItem } from './CardItem';
+import { CardTitleEditor } from './CardTitleEditor';
 
 const meta = {
   title: 'Board/CardItem',
@@ -37,6 +40,20 @@ export const Placeholder: Story = {
 
 export const Overlay: Story = {
   args: { overlay: true },
+};
+
+// Click the card to edit its title in place
+export const Editing: Story = {
+  render: function Render(args) {
+    const [title, setTitle] = useState(args.card.title);
+    const edit = useInlineEdit({ value: title, onCommit: setTitle });
+    const card = { ...args.card, title };
+    return edit.editing ? (
+      <CardTitleEditor edit={edit} />
+    ) : (
+      <CardItem card={card} tabIndex={0} onClick={edit.start} />
+    );
+  },
 };
 
 export const Dark: Story = {

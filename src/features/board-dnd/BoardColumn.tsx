@@ -6,7 +6,7 @@ import {
 import { useMemo } from 'react';
 
 import { Badge } from '@/components/ui/badge';
-import type { Card } from '@/features/cards';
+import { AddCardForm, newCard, type Card } from '@/features/cards';
 import {
   ListColumn,
   ListColumnBody,
@@ -63,10 +63,13 @@ export function BoardColumn({ list, cards, actions }: BoardColumnProps) {
       <ListColumnBody>
         <SortableContext items={ids} strategy={verticalListSortingStrategy}>
           {shown.map((card) => (
-            <SortableCard key={card.id} card={card} />
+            <SortableCard key={card.id} card={card} actions={actions} />
           ))}
         </SortableContext>
       </ListColumnBody>
+      <AddCardForm
+        onCreate={(title) => actions.createCard(newCard(list, cards, title))}
+      />
     </ListColumn>
   );
 }

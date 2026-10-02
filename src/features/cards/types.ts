@@ -14,3 +14,14 @@ export type MoveCardInput = {
   listId: string;
   position: string;
 };
+
+export type RenameCardInput = {
+  cardId: string;
+  title: string;
+};
+
+// null brings an archived card back
+export type ArchiveCardInput = {
+  cardId: string;
+  archivedAt: string | null;
+};

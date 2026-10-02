@@ -20,6 +20,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Tooltip } from '@/components/ui/tooltip';
+import { useMenuFollowUp } from '@/hooks/useMenuFollowUp';
 
 import type { List } from '../types';
 
@@ -44,9 +45,7 @@ export function ListMenu({
 }: ListMenuProps) {
   const [confirming, setConfirming] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  // The chosen action runs once the menu has closed, so the menu does not pull
-  // focus back to its trigger from the rename input or the dialog
-  const afterClose = useRef<(() => void) | null>(null);
+  const followUp = useMenuFollowUp();
 
   return (
     <>
@@ -64,27 +63,16 @@ export function ListMenu({
         </Tooltip>
         <DropdownMenuContent
           align="end"
-          onCloseAutoFocus={(event) => {
-            if (!afterClose.current) return;
-            event.preventDefault();
-            afterClose.current();
-            afterClose.current = null;
-          }}
+          onCloseAutoFocus={followUp.onCloseAutoFocus}
         >
-          <DropdownMenuItem
-            onSelect={() => {
-              afterClose.current = onRename;
-            }}
-          >
+          <DropdownMenuItem onSelect={followUp.defer(onRename)}>
             <Pencil />
             Rename
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
             variant="danger"
-            onSelect={() => {
-              afterClose.current = () => setConfirming(true);
-            }}
+            onSelect={followUp.defer(() => setConfirming(true))}
           >
             <Trash2 />
             Delete list

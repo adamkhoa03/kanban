@@ -1,4 +1,4 @@
-import type { Card } from '@/features/cards';
+import type { Card, RenameCardInput } from '@/features/cards';
 import type { List, RenameListInput } from '@/features/lists';
 
 // Attached to every draggable card and droppable list through dnd-kit's `data`
@@ -17,4 +17,8 @@ export function dragDataOf(entry: WithData | null | undefined) {
 export type BoardActions = {
   renameList: (input: RenameListInput) => void;
   deleteList: (listId: string) => void;
+  createCard: (card: Card) => void;
+  renameCard: (input: RenameCardInput) => void;
+  archiveCard: (cardId: string) => void;
+  deleteCard: (cardId: string) => void;
 };

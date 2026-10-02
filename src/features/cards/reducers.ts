@@ -1,22 +1,68 @@
+import { positionBetween } from '@/features/board-dnd/position';
 import type { BoardDetail } from '@/features/boards';
+import type { List } from '@/features/lists';
 
-import type { Card, MoveCardInput } from './types';
+import type {
+  ArchiveCardInput,
+  Card,
+  MoveCardInput,
+  RenameCardInput,
+} from './types';
 
 // Pure transformations of BoardDetail. Optimistic updates and realtime events
 // both go through these, so the two can never disagree.
+
+// A card for the end of `cards`, the list's cards in display order. The id is
+// assigned here so the optimistic row and the stored row are the same row.
+export function newCard(list: List, cards: Card[], title: string): Card {
+  const last = cards.at(-1);
+  return {
+    id: crypto.randomUUID(),
+    listId: list.id,
+    boardId: list.boardId,
+    title,
+    description: null,
+    dueAt: null,
+    position: positionBetween(last?.position ?? null, null),
+    archivedAt: null,
+  };
+}
+
+function patchCard(
+  board: BoardDetail,
+  cardId: string,
+  patch: Partial<Card>,
+): BoardDetail {
+  return {
+    ...board,
+    cards: board.cards.map((card) =>
+      card.id === cardId ? { ...card, ...patch } : card,
+    ),
+  };
+}
 
 export function moveCard(
   board: BoardDetail,
   input: MoveCardInput,
 ): BoardDetail {
-  return {
-    ...board,
-    cards: board.cards.map((card) =>
-      card.id === input.cardId
-        ? { ...card, listId: input.listId, position: input.position }
-        : card,
-    ),
-  };
+  return patchCard(board, input.cardId, {
+    listId: input.listId,
+    position: input.position,
+  });
+}
+
+export function renameCard(
+  board: BoardDetail,
+  { cardId, title }: RenameCardInput,
+): BoardDetail {
+  return patchCard(board, cardId, { title });
+}
+
+export function archiveCard(
+  board: BoardDetail,
+  { cardId, archivedAt }: ArchiveCardInput,
+): BoardDetail {
+  return patchCard(board, cardId, { archivedAt });
 }
 
 // Idempotent: the echo of our own mutation coming back over realtime changes nothing

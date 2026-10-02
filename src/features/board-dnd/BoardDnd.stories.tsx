@@ -1,7 +1,13 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
-import { moveCard } from '@/features/cards';
+import {
+  archiveCard,
+  moveCard,
+  removeCard,
+  renameCard,
+  upsertCard,
+} from '@/features/cards';
 import { removeList, renameList } from '@/features/lists';
 import { buildBoardDetail, buildCard, buildList } from '@/test/factories';
 
@@ -32,18 +38,25 @@ const initialBoard = buildBoardDetail({
   ],
 });
 
-// Drag cards around, rename or delete lists; everything is applied to local
-// state through the same reducers the app uses
+// Drag cards around, add, rename, archive or delete; everything is applied to
+// local state through the same reducers the app uses
 function Playground() {
   const [board, setBoard] = useState(initialBoard);
-  const actions: BoardActions = {
-    renameList: (input) => setBoard((current) => renameList(current, input)),
-    deleteList: (listId) => setBoard((current) => removeList(current, listId)),
-  };
   const dnd = useDragHandlers({
     board,
     onMove: (input) => setBoard((current) => moveCard(current, input)),
   });
+  const actions: BoardActions = {
+    renameList: (input) => setBoard((current) => renameList(current, input)),
+    deleteList: (listId) => setBoard((current) => removeList(current, listId)),
+    createCard: (card) => setBoard((current) => upsertCard(current, card)),
+    renameCard: (input) => setBoard((current) => renameCard(current, input)),
+    archiveCard: (cardId) =>
+      setBoard((current) =>
+        archiveCard(current, { cardId, archivedAt: new Date().toISOString() }),
+      ),
+    deleteCard: (cardId) => setBoard((current) => removeCard(current, cardId)),
+  };
 
   return (
     <BoardDndContext activeCard={dnd.activeCard} handlers={dnd.handlers}>
