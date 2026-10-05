@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 
 import {
   archiveCard,
+  CardDetailDialog,
   moveCard,
   removeCard,
   renameCard,
@@ -44,6 +45,7 @@ const initialBoard = buildBoardDetail({
 // is applied to local state through the same reducers the app uses
 function Playground() {
   const [board, setBoard] = useState(initialBoard);
+  const [openCardId, setOpenCardId] = useState<string | null>(null);
   const cardMeta = useMemo(() => cardMetaLookup(board), [board]);
   const dnd = useDragHandlers({
     board,
@@ -60,29 +62,41 @@ function Playground() {
         archiveCard(current, { cardId, archivedAt: new Date().toISOString() }),
       ),
     deleteCard: (cardId) => setBoard((current) => removeCard(current, cardId)),
+    openCard: setOpenCardId,
   };
 
   return (
-    <BoardDndContext
-      active={dnd.active}
-      announcements={dnd.announcements}
-      handlers={dnd.handlers}
-      cardMeta={cardMeta}
-    >
-      <div className="flex h-96 items-start gap-3">
-        <BoardLists lists={dnd.lists}>
-          {dnd.lists.map((list) => (
-            <BoardColumn
-              key={list.id}
-              list={list}
-              cards={dnd.groups.get(list.id) ?? []}
-              cardMeta={cardMeta}
-              actions={actions}
-            />
-          ))}
-        </BoardLists>
-      </div>
-    </BoardDndContext>
+    <>
+      <BoardDndContext
+        active={dnd.active}
+        announcements={dnd.announcements}
+        handlers={dnd.handlers}
+        cardMeta={cardMeta}
+      >
+        <div className="flex h-96 items-start gap-3">
+          <BoardLists lists={dnd.lists}>
+            {dnd.lists.map((list) => (
+              <BoardColumn
+                key={list.id}
+                list={list}
+                cards={dnd.groups.get(list.id) ?? []}
+                cardMeta={cardMeta}
+                actions={actions}
+              />
+            ))}
+          </BoardLists>
+        </div>
+      </BoardDndContext>
+      {openCardId && (
+        <CardDetailDialog
+          board={board}
+          cardId={openCardId}
+          cardMeta={cardMeta}
+          actions={actions}
+          onClose={() => setOpenCardId(null)}
+        />
+      )}
+    </>
   );
 }
 

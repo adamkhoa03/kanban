@@ -74,6 +74,15 @@ export function SortableCard({ card, meta, actions }: SortableCardProps) {
           className="cursor-move"
           {...attributes}
           {...listeners}
+          onClick={() => actions.openCard(card.id)}
+          // Space is the drag key, so Enter is free to open the card
+          onKeyDown={(event) => {
+            listeners?.onKeyDown?.(event);
+            if (event.key === 'Enter' && !event.defaultPrevented) {
+              event.preventDefault();
+              actions.openCard(card.id);
+            }
+          }}
         />
       )}
       {!edit.editing && !isDragging && (

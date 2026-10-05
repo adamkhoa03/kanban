@@ -21,4 +21,5 @@ export type BoardActions = {
   renameCard: (input: RenameCardInput) => void;
   archiveCard: (cardId: string) => void;
   deleteCard: (cardId: string) => void;
+  openCard: (cardId: string) => void;
 };

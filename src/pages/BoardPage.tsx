@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { paths } from '@/app/paths';
@@ -16,10 +16,12 @@ import {
   BoardName,
   cardMetaLookup,
   useBoard,
+  useBoardSearch,
   useDeleteBoard,
   useRenameBoard,
 } from '@/features/boards';
 import {
+  CardDetailDialog,
   useArchiveCard,
   useCreateCard,
   useDeleteCard,
@@ -56,6 +58,12 @@ export function Component() {
     onCommit: (name) => renameBoard.mutate({ boardId: board.id, name }),
   });
 
+  const { search, setSearch } = useBoardSearch();
+  const closeCard = useCallback(
+    () => setSearch({ card: undefined }, { replace: true }),
+    [setSearch],
+  );
+
   const createList = useCreateList(board.id);
   const renameList = useRenameList(board.id);
   const deleteList = useDeleteList(board.id);
@@ -71,6 +79,7 @@ export function Component() {
     archiveCard: (cardId) =>
       archiveCard.mutate({ cardId, archivedAt: new Date().toISOString() }),
     deleteCard: deleteCard.mutate,
+    openCard: (cardId) => setSearch({ card: cardId }),
   };
 
   const cardMeta = useMemo(() => cardMetaLookup(board), [board]);
@@ -132,6 +141,15 @@ export function Component() {
           />
         </main>
       </BoardDndContext>
+      {search.card && (
+        <CardDetailDialog
+          board={board}
+          cardId={search.card}
+          cardMeta={cardMeta}
+          actions={actions}
+          onClose={closeCard}
+        />
+      )}
     </div>
   );
 }

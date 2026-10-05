@@ -1,5 +1,9 @@
 export { toCard } from './api/cards.api';
 export { AddCardForm } from './components/AddCardForm';
+export {
+  CardDetailDialog,
+  type CardDetailActions,
+} from './components/CardDetail';
 export { CardItem } from './components/CardItem';
 export { CardMenu } from './components/CardMenu';
 export { CardTitleEditor } from './components/CardTitleEditor';
