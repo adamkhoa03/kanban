@@ -4,18 +4,31 @@ import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Tooltip } from '@/components/ui/tooltip';
+import { useControllableState } from '@/hooks/useControllableState';
 
 import { cardFrame } from './card-frame';
 
 type AddCardFormProps = {
   onCreate: (title: string) => void;
+  // Given, the board decides which column's form is open (the "n" shortcut
+  // opens one); left out, the form looks after itself
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 };
 
 // The "Add card" button at the foot of a column opens into a card-shaped
 // textarea. Enter adds the card and keeps the form open for the next one;
 // Escape closes it.
-export function AddCardForm({ onCreate }: AddCardFormProps) {
-  const [open, setOpen] = useState(false);
+export function AddCardForm({
+  onCreate,
+  open: openProp,
+  onOpenChange,
+}: AddCardFormProps) {
+  const [open, setOpen] = useControllableState({
+    value: openProp,
+    defaultValue: false,
+    onChange: onOpenChange,
+  });
   const [title, setTitle] = useState('');
 
   const close = () => {

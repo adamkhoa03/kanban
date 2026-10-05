@@ -18,6 +18,7 @@ import {
   type List,
 } from '@/features/lists';
 import { useInlineEdit } from '@/hooks/useInlineEdit';
+import { useUiStore } from '@/stores/ui.store';
 
 import { ListDragHandle } from './ListDragHandle';
 import { SortableCard } from './SortableCard';
@@ -68,6 +69,10 @@ export function BoardColumn({
     [cards, list.id],
   );
   const ids = useMemo(() => shown.map((card) => card.id), [shown]);
+  // One "Add card" form open at a time across the board, so the "n"
+  // shortcut and the palette can open this column's
+  const adding = useUiStore((state) => state.addCardListId === list.id);
+  const setAddCardListId = useUiStore((state) => state.setAddCardListId);
 
   return (
     <ListColumn
@@ -107,6 +112,8 @@ export function BoardColumn({
         </SortableContext>
       </ListColumnBody>
       <AddCardForm
+        open={adding}
+        onOpenChange={(open) => setAddCardListId(open ? list.id : null)}
         onCreate={(title) => actions.createCard(newCard(list, cards, title))}
       />
     </ListColumn>

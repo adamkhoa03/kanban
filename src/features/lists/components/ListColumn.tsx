@@ -21,6 +21,8 @@ export function ListColumn({
   return (
     <section
       aria-label={list.title}
+      // So a shortcut can tell which column has the focus
+      data-list-id={list.id}
       className={cn(
         'flex max-h-full w-68 shrink-0 flex-col rounded-lg bg-gray-2 p-2',
         placeholder &&
