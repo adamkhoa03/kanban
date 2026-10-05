@@ -24,6 +24,8 @@ type DescriptionEditorProps = {
 
 // Loaded on demand (it is the heaviest thing in the app) and saved on blur.
 // Formatting lives in a menu that appears over the selection, DESIGN 6.4.
+// The box is framed like the outline Textarea so it reads as a field on the
+// dialog surface.
 export default function DescriptionEditor({
   value,
   onSave,
@@ -37,7 +39,7 @@ export default function DescriptionEditor({
     editorProps: {
       attributes: {
         class:
-          'rich-text focus-ring -mx-2.5 min-h-20 rounded-md px-2.5 py-2 outline-none transition-colors duration-120 ease-out hover:bg-gray-2 focus:bg-gray-2',
+          'rich-text focus-ring min-h-20 rounded-sm border border-gray-7 bg-gray-3 px-2.5 py-2 text-md text-gray-12 outline-none transition-colors duration-120 ease-out hover:border-gray-8',
         'aria-label': 'Description',
       },
     },
