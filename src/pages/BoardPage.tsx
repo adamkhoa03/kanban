@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { paths } from '@/app/paths';
@@ -13,6 +14,7 @@ import {
 import {
   BoardMenu,
   BoardName,
+  cardMetaLookup,
   useBoard,
   useDeleteBoard,
   useRenameBoard,
@@ -71,6 +73,7 @@ export function Component() {
     deleteCard: deleteCard.mutate,
   };
 
+  const cardMeta = useMemo(() => cardMetaLookup(board), [board]);
   const empty = dnd.lists.length === 0;
 
   return (
@@ -104,6 +107,7 @@ export function Component() {
         active={dnd.active}
         announcements={dnd.announcements}
         handlers={dnd.handlers}
+        cardMeta={cardMeta}
       >
         <main
           className={cn(
@@ -117,6 +121,7 @@ export function Component() {
                 key={list.id}
                 list={list}
                 cards={dnd.groups.get(list.id) ?? []}
+                cardMeta={cardMeta}
                 actions={actions}
               />
             ))}

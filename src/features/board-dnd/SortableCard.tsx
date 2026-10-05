@@ -2,6 +2,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useEffect, useRef } from 'react';
 
+import type { CardMeta } from '@/features/boards';
 import {
   CardItem,
   CardMenu,
@@ -16,13 +17,14 @@ const transition = { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' };
 
 type SortableCardProps = {
   card: Card;
+  meta: CardMeta;
   actions: BoardActions;
 };
 
 // A card on the live board. The wrapper is what dnd-kit moves; the card itself
 // is the drag handle, so the menu beside it is neither dragged nor picked up
 // by a keyboard press on it.
-export function SortableCard({ card, actions }: SortableCardProps) {
+export function SortableCard({ card, meta, actions }: SortableCardProps) {
   const {
     attributes,
     listeners,
@@ -67,6 +69,7 @@ export function SortableCard({ card, actions }: SortableCardProps) {
             cardRef.current = node;
           }}
           card={card}
+          meta={meta}
           placeholder={isDragging}
           className="cursor-move"
           {...attributes}

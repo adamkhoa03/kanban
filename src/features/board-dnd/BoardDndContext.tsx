@@ -13,7 +13,8 @@ import { sortableKeyboardCoordinates } from '@dnd-kit/sortable';
 import type { ReactNode } from 'react';
 
 import { Badge } from '@/components/ui/badge';
-import { CardItem } from '@/features/cards';
+import type { CardMeta } from '@/features/boards';
+import { CardItem, type Card } from '@/features/cards';
 import { ListColumn, ListColumnBody, ListColumnHeader } from '@/features/lists';
 
 import { screenReaderInstructions } from './announcements';
@@ -30,6 +31,8 @@ type BoardDndContextProps = {
   active: ActiveItem | null;
   announcements: Announcements;
   handlers: DragHandlers;
+  // So the overlay shows the same face as the card it stands in for
+  cardMeta: (card: Card) => CardMeta;
   children: ReactNode;
 };
 
@@ -37,6 +40,7 @@ export function BoardDndContext({
   active,
   announcements,
   handlers,
+  cardMeta,
   children,
 }: BoardDndContextProps) {
   const sensors = useSensors(
@@ -57,7 +61,9 @@ export function BoardDndContext({
     >
       {children}
       <DragOverlay dropAnimation={dropAnimation}>
-        {active?.type === 'card' && <CardItem card={active.card} overlay />}
+        {active?.type === 'card' && (
+          <CardItem card={active.card} meta={cardMeta(active.card)} overlay />
+        )}
         {active?.type === 'list' && (
           // A travelling column tilts a degree (DESIGN section 6.3)
           <ListColumn
@@ -72,7 +78,7 @@ export function BoardDndContext({
             </ListColumnHeader>
             <ListColumnBody>
               {active.cards.map((card) => (
-                <CardItem key={card.id} card={card} />
+                <CardItem key={card.id} card={card} meta={cardMeta(card)} />
               ))}
             </ListColumnBody>
           </ListColumn>

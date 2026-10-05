@@ -7,6 +7,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { useMemo } from 'react';
 
 import { Badge } from '@/components/ui/badge';
+import type { CardMeta } from '@/features/boards';
 import { AddCardForm, newCard, type Card } from '@/features/cards';
 import {
   ListColumn,
@@ -27,13 +28,19 @@ const transition = { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' };
 type BoardColumnProps = {
   list: List;
   cards: Card[];
+  cardMeta: (card: Card) => CardMeta;
   actions: BoardActions;
 };
 
 // A column on the live board. The whole column accepts card drops, so a card
 // let go anywhere inside it (header, gap below the last card) still lands in
 // the list; the header is also where the column itself is picked up.
-export function BoardColumn({ list, cards, actions }: BoardColumnProps) {
+export function BoardColumn({
+  list,
+  cards,
+  cardMeta,
+  actions,
+}: BoardColumnProps) {
   const {
     attributes,
     listeners,
@@ -90,7 +97,12 @@ export function BoardColumn({ list, cards, actions }: BoardColumnProps) {
       <ListColumnBody>
         <SortableContext items={ids} strategy={verticalListSortingStrategy}>
           {shown.map((card) => (
-            <SortableCard key={card.id} card={card} actions={actions} />
+            <SortableCard
+              key={card.id}
+              card={card}
+              meta={cardMeta(card)}
+              actions={actions}
+            />
           ))}
         </SortableContext>
       </ListColumnBody>

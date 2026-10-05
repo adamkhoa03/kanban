@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
 import { useInlineEdit } from '@/hooks/useInlineEdit';
-import { buildCard } from '@/test/factories';
+import { buildCard, buildLabel, buildProfile } from '@/test/factories';
 
 import { CardItem } from './CardItem';
 import { CardTitleEditor } from './CardTitleEditor';
@@ -31,6 +31,37 @@ export const LongTitle: Story = {
       title:
         'Review the onboarding flow with the design team, collect feedback from the first ten customers and write up the changes we want to ship before launch',
     }),
+  },
+};
+
+// Everything a card can carry: labels, a due date, checklist progress, assignees
+export const WithMeta: Story = {
+  args: {
+    card: buildCard({
+      title: 'Polish drag and drop',
+      dueAt: new Date(Date.now() + 6 * 60 * 60 * 1000).toISOString(),
+    }),
+    meta: {
+      labels: [
+        buildLabel({ name: 'Bug', color: 'tomato' }),
+        buildLabel({ name: 'Design', color: 'violet' }),
+      ],
+      assignees: [
+        buildProfile({ displayName: 'Minh Khoa' }),
+        buildProfile({ displayName: 'Demo User' }),
+      ],
+      checklist: { done: 2, total: 5 },
+    },
+  },
+};
+
+export const Overdue: Story = {
+  args: {
+    card: buildCard({
+      title: 'Fix login redirect',
+      dueAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+    }),
+    meta: { labels: [], assignees: [], checklist: { done: 5, total: 5 } },
   },
 };
 

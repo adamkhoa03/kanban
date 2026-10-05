@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import {
   archiveCard,
@@ -8,6 +8,7 @@ import {
   renameCard,
   upsertCard,
 } from '@/features/cards';
+import { cardMetaLookup } from '@/features/boards';
 import { moveList, removeList, renameList } from '@/features/lists';
 import { buildBoardDetail, buildCard, buildList } from '@/test/factories';
 
@@ -43,6 +44,7 @@ const initialBoard = buildBoardDetail({
 // is applied to local state through the same reducers the app uses
 function Playground() {
   const [board, setBoard] = useState(initialBoard);
+  const cardMeta = useMemo(() => cardMetaLookup(board), [board]);
   const dnd = useDragHandlers({
     board,
     onMove: (input) => setBoard((current) => moveCard(current, input)),
@@ -65,6 +67,7 @@ function Playground() {
       active={dnd.active}
       announcements={dnd.announcements}
       handlers={dnd.handlers}
+      cardMeta={cardMeta}
     >
       <div className="flex h-96 items-start gap-3">
         <BoardLists lists={dnd.lists}>
@@ -73,6 +76,7 @@ function Playground() {
               key={list.id}
               list={list}
               cards={dnd.groups.get(list.id) ?? []}
+              cardMeta={cardMeta}
               actions={actions}
             />
           ))}
