@@ -4,6 +4,7 @@ import { Link } from 'react-router';
 import { paths } from '@/app/paths';
 import { Header } from '@/components/layout/Header';
 import { isLabelColor, solidColorClasses } from '@/components/ui/label-colors';
+import { UserMenu } from '@/features/auth';
 import { useBoards } from '@/features/boards';
 import { cn } from '@/lib/utils';
 
@@ -14,6 +15,9 @@ export function Component() {
     <div className="flex min-h-dvh flex-col">
       <Header>
         <span className="text-base font-medium">Kanban</span>
+        <div className="ml-auto flex items-center gap-2">
+          <UserMenu />
+        </div>
       </Header>
       <main className="flex flex-col gap-4 p-6">
         <h1 className="text-xl font-semibold">Boards</h1>

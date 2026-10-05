@@ -1,9 +1,12 @@
 export { authApi } from './api/auth.api';
 export { LoginForm } from './components/LoginForm';
+export { UserMenu } from './components/UserMenu';
 export { useAuthStateSync } from './hooks/useAuthStateSync';
+export { useProfile } from './hooks/useProfile';
 export { useSession } from './hooks/useSession';
 export { useSignIn } from './hooks/useSignIn';
 export { useSignInWithGoogle } from './hooks/useSignInWithGoogle';
+export { useSignOut } from './hooks/useSignOut';
 export { redirectWhenSignedIn, requireSession, safeRedirect } from './loaders';
 export { loginSchema, type LoginInput } from './schemas/login.schema';
 export type { Profile } from './types';

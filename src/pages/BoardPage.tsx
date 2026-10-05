@@ -2,6 +2,7 @@ import { Link, useParams } from 'react-router';
 
 import { paths } from '@/app/paths';
 import { Header } from '@/components/layout/Header';
+import { UserMenu } from '@/features/auth';
 import {
   BoardColumn,
   BoardDndContext,
@@ -76,6 +77,9 @@ export function Component() {
           </span>
           <h1 className="font-medium">{board.name}</h1>
         </nav>
+        <div className="ml-auto flex items-center gap-2">
+          <UserMenu />
+        </div>
       </Header>
       <BoardDndContext
         active={dnd.active}
