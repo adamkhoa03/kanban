@@ -7,6 +7,7 @@ import type { Card } from '../../types';
 import { Activity } from './Activity';
 import { Checklists } from './Checklists';
 import { CardDetailContext, type CardDetailActions } from './context';
+import { Description } from './Description';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 
@@ -64,6 +65,7 @@ export function CardDetailDialog({
           <Header />
           <div className="grid min-h-0 flex-1 md:grid-cols-[1fr_240px]">
             <div className="flex min-h-40 flex-col gap-6 overflow-y-auto p-4">
+              <Description />
               <Checklists />
               <Activity />
             </div>
