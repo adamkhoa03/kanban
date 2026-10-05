@@ -10,7 +10,13 @@ import {
   useDragHandlers,
   type BoardActions,
 } from '@/features/board-dnd';
-import { useBoard } from '@/features/boards';
+import {
+  BoardMenu,
+  BoardName,
+  useBoard,
+  useDeleteBoard,
+  useRenameBoard,
+} from '@/features/boards';
 import {
   useArchiveCard,
   useCreateCard,
@@ -26,6 +32,7 @@ import {
   useMoveList,
   useRenameList,
 } from '@/features/lists';
+import { useInlineEdit } from '@/hooks/useInlineEdit';
 import { cn } from '@/lib/utils';
 
 export function Component() {
@@ -38,6 +45,13 @@ export function Component() {
     board,
     onMove: moveCard.mutateAsync,
     onMoveList: moveList.mutateAsync,
+  });
+
+  const renameBoard = useRenameBoard(board.id);
+  const deleteBoard = useDeleteBoard();
+  const nameEdit = useInlineEdit({
+    value: board.name,
+    onCommit: (name) => renameBoard.mutate({ boardId: board.id, name }),
   });
 
   const createList = useCreateList(board.id);
@@ -64,7 +78,7 @@ export function Component() {
       <Header>
         <nav
           aria-label="Breadcrumb"
-          className="flex items-center gap-2 text-base"
+          className="flex min-w-0 items-center gap-2 text-base"
         >
           <Link
             to={paths.boards()}
@@ -75,9 +89,14 @@ export function Component() {
           <span aria-hidden className="text-text-muted">
             /
           </span>
-          <h1 className="font-medium">{board.name}</h1>
+          <BoardName name={board.name} edit={nameEdit} />
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          <BoardMenu
+            board={board}
+            onRename={nameEdit.start}
+            onDelete={() => deleteBoard.mutate(board.id)}
+          />
           <UserMenu />
         </div>
       </Header>

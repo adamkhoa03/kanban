@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query';
 
 import { boardsApi } from './boards.api';
+import { workspacesApi } from './workspaces.api';
 
 // The only place board query keys are spelled out
 export const boardQueries = {
@@ -9,6 +10,12 @@ export const boardQueries = {
     queryOptions({
       queryKey: [...boardQueries.all(), 'list'] as const,
       queryFn: boardsApi.list,
+    }),
+  workspace: () =>
+    queryOptions({
+      queryKey: [...boardQueries.all(), 'workspace'] as const,
+      queryFn: workspacesApi.current,
+      staleTime: Infinity,
     }),
   detail: (boardId: string) =>
     queryOptions({

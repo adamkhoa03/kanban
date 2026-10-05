@@ -28,6 +28,18 @@ export const labelColorClasses: Record<LabelColor, string> = {
   pink: 'bg-pink-3 text-pink-11',
 };
 
+// Step 9 fill alone, for the swatches that pick a board color
+export const swatchColorClasses: Record<LabelColor, string> = {
+  tomato: 'bg-tomato-9',
+  orange: 'bg-orange-9',
+  amber: 'bg-amber-9',
+  grass: 'bg-grass-9',
+  teal: 'bg-teal-9',
+  blue: 'bg-blue-9',
+  violet: 'bg-violet-9',
+  pink: 'bg-pink-9',
+};
+
 // Solid step 9 fill with white text, for board tiles
 export const solidColorClasses: Record<LabelColor, string> = {
   tomato: 'bg-tomato-9 text-white hover:bg-tomato-10',

@@ -6,7 +6,10 @@ import { boardQueries } from './api/boards.queries';
 // Loaders only warm the cache; components still subscribe to it and get realtime updates
 
 export const boardsLoader = (queryClient: QueryClient) => async () => {
-  await queryClient.ensureQueryData(boardQueries.list());
+  await Promise.all([
+    queryClient.ensureQueryData(boardQueries.list()),
+    queryClient.ensureQueryData(boardQueries.workspace()),
+  ]);
   return null;
 };
 
