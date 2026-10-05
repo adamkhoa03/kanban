@@ -24,10 +24,16 @@ const binOf = (pkg) => {
 };
 
 const db = await PGlite.create();
-// Migrations reference auth.users, which Supabase provides outside our migrations
-await db.exec(
-  'create schema auth; create table auth.users (id uuid primary key);',
-);
+// Migrations reference auth.users, which Supabase provides outside our
+// migrations; only the columns they touch are stubbed here
+await db.exec(`
+  create schema auth;
+  create table auth.users (
+    id uuid primary key,
+    email text,
+    raw_user_meta_data jsonb not null default '{}'::jsonb
+  );
+`);
 for (const file of readdirSync(migrationsDir)
   .filter((f) => f.endsWith('.sql'))
   .sort()) {
