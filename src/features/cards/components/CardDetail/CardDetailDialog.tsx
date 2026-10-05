@@ -4,6 +4,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import type { BoardDetail, CardMeta } from '@/features/boards';
 
 import type { Card } from '../../types';
+import { Checklists } from './Checklists';
 import { CardDetailContext, type CardDetailActions } from './context';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
@@ -58,7 +59,9 @@ export function CardDetailDialog({
         >
           <Header />
           <div className="grid min-h-0 flex-1 md:grid-cols-[1fr_240px]">
-            <div className="flex min-h-40 flex-col gap-6 overflow-y-auto p-4" />
+            <div className="flex min-h-40 flex-col gap-6 overflow-y-auto p-4">
+              <Checklists />
+            </div>
             <Sidebar />
           </div>
         </CardDetailContext.Provider>

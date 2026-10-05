@@ -4,12 +4,21 @@ import { useMemo, useState } from 'react';
 import {
   archiveCard,
   CardDetailDialog,
+  type CardDetailActions,
   moveCard,
   removeCard,
   renameCard,
   upsertCard,
 } from '@/features/cards';
 import { cardMetaLookup } from '@/features/boards';
+import {
+  removeChecklist,
+  removeChecklistItem,
+  renameChecklist,
+  updateChecklistItem,
+  upsertChecklist,
+  upsertChecklistItem,
+} from '@/features/checklists';
 import { moveList, removeList, renameList } from '@/features/lists';
 import { buildBoardDetail, buildCard, buildList } from '@/test/factories';
 
@@ -52,7 +61,7 @@ function Playground() {
     onMove: (input) => setBoard((current) => moveCard(current, input)),
     onMoveList: (input) => setBoard((current) => moveList(current, input)),
   });
-  const actions: BoardActions = {
+  const actions: BoardActions & CardDetailActions = {
     renameList: (input) => setBoard((current) => renameList(current, input)),
     deleteList: (listId) => setBoard((current) => removeList(current, listId)),
     createCard: (card) => setBoard((current) => upsertCard(current, card)),
@@ -63,6 +72,18 @@ function Playground() {
       ),
     deleteCard: (cardId) => setBoard((current) => removeCard(current, cardId)),
     openCard: setOpenCardId,
+    createChecklist: (checklist) =>
+      setBoard((current) => upsertChecklist(current, checklist)),
+    renameChecklist: (input) =>
+      setBoard((current) => renameChecklist(current, input)),
+    deleteChecklist: (checklistId) =>
+      setBoard((current) => removeChecklist(current, checklistId)),
+    addChecklistItem: (item) =>
+      setBoard((current) => upsertChecklistItem(current, item)),
+    updateChecklistItem: (input) =>
+      setBoard((current) => updateChecklistItem(current, input)),
+    deleteChecklistItem: (itemId) =>
+      setBoard((current) => removeChecklistItem(current, itemId)),
   };
 
   return (

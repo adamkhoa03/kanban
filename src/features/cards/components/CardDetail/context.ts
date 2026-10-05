@@ -1,6 +1,12 @@
 import { createContext, useContext } from 'react';
 
 import type { BoardDetail, CardMeta } from '@/features/boards';
+import type {
+  Checklist,
+  ChecklistItem,
+  RenameChecklistInput,
+  UpdateChecklistItemInput,
+} from '@/features/checklists';
 import type { List } from '@/features/lists';
 
 import type { Card } from '../../types';
@@ -10,6 +16,12 @@ export type CardDetailActions = {
   renameCard: (input: { cardId: string; title: string }) => void;
   archiveCard: (cardId: string) => void;
   deleteCard: (cardId: string) => void;
+  createChecklist: (checklist: Checklist) => void;
+  renameChecklist: (input: RenameChecklistInput) => void;
+  deleteChecklist: (checklistId: string) => void;
+  addChecklistItem: (item: ChecklistItem) => void;
+  updateChecklistItem: (input: UpdateChecklistItemInput) => void;
+  deleteChecklistItem: (itemId: string) => void;
 };
 
 export type CardDetailValue = {

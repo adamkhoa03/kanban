@@ -12,3 +12,14 @@ export type ChecklistItem = {
   done: boolean;
   position: string;
 };
+
+export type RenameChecklistInput = {
+  checklistId: string;
+  title: string;
+};
+
+export type UpdateChecklistItemInput = {
+  itemId: string;
+  text?: string;
+  done?: boolean;
+};

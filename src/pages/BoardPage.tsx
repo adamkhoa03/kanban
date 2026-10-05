@@ -22,12 +22,21 @@ import {
 } from '@/features/boards';
 import {
   CardDetailDialog,
+  type CardDetailActions,
   useArchiveCard,
   useCreateCard,
   useDeleteCard,
   useMoveCard,
   useRenameCard,
 } from '@/features/cards';
+import {
+  useAddChecklistItem,
+  useCreateChecklist,
+  useDeleteChecklist,
+  useDeleteChecklistItem,
+  useRenameChecklist,
+  useUpdateChecklistItem,
+} from '@/features/checklists';
 import {
   AddListForm,
   newList,
@@ -71,7 +80,13 @@ export function Component() {
   const renameCard = useRenameCard(board.id);
   const archiveCard = useArchiveCard(board.id);
   const deleteCard = useDeleteCard(board.id);
-  const actions: BoardActions = {
+  const createChecklist = useCreateChecklist(board.id);
+  const renameChecklist = useRenameChecklist(board.id);
+  const deleteChecklist = useDeleteChecklist(board.id);
+  const addChecklistItem = useAddChecklistItem(board.id);
+  const updateChecklistItem = useUpdateChecklistItem(board.id);
+  const deleteChecklistItem = useDeleteChecklistItem(board.id);
+  const actions: BoardActions & CardDetailActions = {
     renameList: renameList.mutate,
     deleteList: deleteList.mutate,
     createCard: createCard.mutate,
@@ -80,6 +95,12 @@ export function Component() {
       archiveCard.mutate({ cardId, archivedAt: new Date().toISOString() }),
     deleteCard: deleteCard.mutate,
     openCard: (cardId) => setSearch({ card: cardId }),
+    createChecklist: createChecklist.mutate,
+    renameChecklist: renameChecklist.mutate,
+    deleteChecklist: deleteChecklist.mutate,
+    addChecklistItem: addChecklistItem.mutate,
+    updateChecklistItem: updateChecklistItem.mutate,
+    deleteChecklistItem: deleteChecklistItem.mutate,
   };
 
   const cardMeta = useMemo(() => cardMetaLookup(board), [board]);
