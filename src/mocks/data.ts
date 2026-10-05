@@ -19,6 +19,7 @@ const LIST_DOING = id(302);
 const LIST_DONE = id(303);
 const LABEL_BUG = id(401);
 const LABEL_DESIGN = id(402);
+const CHECKLIST_LAUNCH = id(601);
 
 const createdAt = '2026-01-01T00:00:00.000Z';
 
@@ -57,6 +58,8 @@ function seed(): Db {
     archived_at: null,
   });
   const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
+  const hoursAgo = (hours: number) =>
+    new Date(Date.now() - hours * 60 * 60 * 1000).toISOString();
 
   return {
     profiles: [
@@ -99,11 +102,67 @@ function seed(): Db {
       { card_id: id(505), label_id: LABEL_DESIGN },
     ],
     card_assignees: [{ card_id: id(503), user_id: DEMO_USER_ID }],
-    checklists: [],
-    checklist_items: [],
-    comments: [],
+    checklists: [
+      {
+        id: CHECKLIST_LAUNCH,
+        card_id: id(501),
+        title: 'Launch prep',
+        position: 'a0',
+      },
+    ],
+    checklist_items: [
+      {
+        id: id(611),
+        checklist_id: CHECKLIST_LAUNCH,
+        text: 'Write the announcement',
+        done: true,
+        position: 'a0',
+      },
+      {
+        id: id(612),
+        checklist_id: CHECKLIST_LAUNCH,
+        text: 'Review with design',
+        done: false,
+        position: 'a1',
+      },
+      {
+        id: id(613),
+        checklist_id: CHECKLIST_LAUNCH,
+        text: 'Schedule the post',
+        done: false,
+        position: 'a2',
+      },
+    ],
+    comments: [
+      {
+        id: id(701),
+        card_id: id(503),
+        author_id: DEMO_USER_ID,
+        body: 'Looks good, the overlay no longer tilts.',
+        created_at: hoursAgo(2),
+      },
+    ],
     attachments: [],
-    activities: [],
+    activities: [
+      {
+        id: id(801),
+        board_id: BOARD_ID,
+        card_id: id(503),
+        actor_id: DEMO_USER_ID,
+        type: 'card.created',
+        payload: { listId: LIST_TODO },
+        created_at: hoursAgo(26),
+      },
+      {
+        id: id(802),
+        board_id: BOARD_ID,
+        card_id: id(503),
+        actor_id: DEMO_USER_ID,
+        type: 'card.moved',
+        payload: { fromListId: LIST_TODO, toListId: LIST_DOING },
+        created_at: hoursAgo(3),
+      },
+    ],
   };
 }
 
@@ -112,7 +171,7 @@ function seed(): Db {
 // seed changes shape and stale data is thrown away. Tests run with the mock
 // transport off and always start from the seed.
 const STORAGE_KEY = 'kanban:mock-db';
-const SEED_VERSION = 1;
+const SEED_VERSION = 2;
 const persistent = import.meta.env.VITE_API_MOCK === 'true';
 
 function load(): Db {

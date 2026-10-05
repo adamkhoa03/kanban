@@ -48,6 +48,33 @@ export function removeBoard(boards: Board[], boardId: string): Board[] {
   return boards.filter((board) => board.id !== boardId);
 }
 
+// Drops cards together with their labels, assignees and checklists, the way
+// the database cascades do
+export function pruneCards(
+  board: BoardDetail,
+  cardIds: Set<string>,
+): BoardDetail {
+  const checklistIds = new Set(
+    board.checklists
+      .filter((checklist) => cardIds.has(checklist.cardId))
+      .map((checklist) => checklist.id),
+  );
+  return {
+    ...board,
+    cards: board.cards.filter((card) => !cardIds.has(card.id)),
+    cardLabels: board.cardLabels.filter((link) => !cardIds.has(link.cardId)),
+    cardAssignees: board.cardAssignees.filter(
+      (link) => !cardIds.has(link.cardId),
+    ),
+    checklists: board.checklists.filter(
+      (checklist) => !cardIds.has(checklist.cardId),
+    ),
+    checklistItems: board.checklistItems.filter(
+      (item) => !checklistIds.has(item.checklistId),
+    ),
+  };
+}
+
 // The open board's own copy of its name
 export function renameBoardDetail(
   board: BoardDetail,

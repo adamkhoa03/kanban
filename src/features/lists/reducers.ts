@@ -1,5 +1,5 @@
 import { byPosition, positionBetween } from '@/features/board-dnd/position';
-import type { BoardDetail } from '@/features/boards';
+import { pruneCards, type BoardDetail } from '@/features/boards';
 
 import type { List, MoveListInput, RenameListInput } from './types';
 
@@ -55,10 +55,12 @@ export function moveList(
 
 // Its cards leave with it, as the database cascade does
 export function removeList(board: BoardDetail, listId: string): BoardDetail {
+  const cardIds = new Set(
+    board.cards.filter((card) => card.listId === listId).map((card) => card.id),
+  );
   return {
-    ...board,
+    ...pruneCards(board, cardIds),
     lists: board.lists.filter((list) => list.id !== listId),
-    cards: board.cards.filter((card) => card.listId !== listId),
   };
 }
 

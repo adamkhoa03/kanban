@@ -59,3 +59,22 @@ on conflict do nothing;
 insert into public.card_assignees (card_id, user_id) values
   ('00000000-0000-4000-8000-000000000503', '00000000-0000-4000-8000-000000000001')
 on conflict do nothing;
+
+insert into public.checklists (id, card_id, title, position) values
+  ('00000000-0000-4000-8000-000000000601', '00000000-0000-4000-8000-000000000501', 'Launch prep', 'a0')
+on conflict (id) do nothing;
+
+insert into public.checklist_items (id, checklist_id, text, done, position) values
+  ('00000000-0000-4000-8000-000000000611', '00000000-0000-4000-8000-000000000601', 'Write the announcement', true, 'a0'),
+  ('00000000-0000-4000-8000-000000000612', '00000000-0000-4000-8000-000000000601', 'Review with design', false, 'a1'),
+  ('00000000-0000-4000-8000-000000000613', '00000000-0000-4000-8000-000000000601', 'Schedule the post', false, 'a2')
+on conflict (id) do nothing;
+
+insert into public.comments (id, card_id, author_id, body, created_at) values
+  ('00000000-0000-4000-8000-000000000701', '00000000-0000-4000-8000-000000000503', '00000000-0000-4000-8000-000000000001', 'Looks good, the overlay no longer tilts.', now() - interval '2 hours')
+on conflict (id) do nothing;
+
+insert into public.activities (id, board_id, card_id, actor_id, type, payload, created_at) values
+  ('00000000-0000-4000-8000-000000000801', '00000000-0000-4000-8000-000000000201', '00000000-0000-4000-8000-000000000503', '00000000-0000-4000-8000-000000000001', 'card.created', '{"listId": "00000000-0000-4000-8000-000000000301"}', now() - interval '26 hours'),
+  ('00000000-0000-4000-8000-000000000802', '00000000-0000-4000-8000-000000000201', '00000000-0000-4000-8000-000000000503', '00000000-0000-4000-8000-000000000001', 'card.moved', '{"fromListId": "00000000-0000-4000-8000-000000000301", "toListId": "00000000-0000-4000-8000-000000000302"}', now() - interval '3 hours')
+on conflict (id) do nothing;

@@ -45,6 +45,20 @@ const DEFAULTS: Partial<Record<TableName, () => Row>> = {
     archived_at: null,
   }),
   labels: () => ({ id: crypto.randomUUID() }),
+  checklists: () => ({ id: crypto.randomUUID() }),
+  checklist_items: () => ({ id: crypto.randomUUID(), done: false }),
+  comments: () => ({
+    id: crypto.randomUUID(),
+    author_id: null,
+    created_at: new Date().toISOString(),
+  }),
+  activities: () => ({
+    id: crypto.randomUUID(),
+    actor_id: null,
+    card_id: null,
+    payload: {},
+    created_at: new Date().toISOString(),
+  }),
 };
 
 const RESERVED_PARAMS = new Set([

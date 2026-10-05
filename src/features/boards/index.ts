@@ -14,9 +14,11 @@ export {
   newBoard,
   removeBoard,
   renameBoard,
+  pruneCards,
   renameBoardDetail,
   upsertBoard,
 } from './reducers';
+export { cardMetaLookup, type CardMeta } from './selectors';
 export { boardSchema, type BoardFormInput } from './schemas/board.schema';
 export type {
   Board,

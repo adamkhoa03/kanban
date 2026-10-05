@@ -1,5 +1,5 @@
 import { positionBetween } from '@/features/board-dnd/position';
-import type { BoardDetail } from '@/features/boards';
+import { pruneCards, type BoardDetail } from '@/features/boards';
 import type { List } from '@/features/lists';
 
 import type {
@@ -79,7 +79,7 @@ export function upsertCard(board: BoardDetail, card: Card): BoardDetail {
 }
 
 export function removeCard(board: BoardDetail, cardId: string): BoardDetail {
-  return { ...board, cards: board.cards.filter((card) => card.id !== cardId) };
+  return pruneCards(board, new Set([cardId]));
 }
 
 // New keys for some cards, as rebalance hands them out
