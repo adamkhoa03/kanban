@@ -184,6 +184,19 @@ function applyFilters(rows: Row[], params: URLSearchParams) {
     : result.slice(offset);
 }
 
+// Deleting a parent takes its children with it, as the foreign keys cascade
+function cascade(table: TableName, removed: Set<Row>) {
+  const ids = new Set([...removed].map((row) => row.id));
+  for (const [child, fk] of Object.entries(EMBEDS[table] ?? {})) {
+    if (!isTableName(child) || !fk) continue;
+    const rows = db[child] as Row[];
+    const orphans = new Set(rows.filter((row) => ids.has(row[fk])));
+    if (orphans.size === 0) continue;
+    db[child] = rows.filter((row) => !orphans.has(row)) as never;
+    cascade(child, orphans);
+  }
+}
+
 function tableOf(param: string | readonly string[] | undefined): TableName {
   const name = String(param);
   if (!isTableName(name)) {
@@ -309,6 +322,7 @@ export const restHandlers = [
       const targets = new Set(applyFilters(db[table], search));
       const rows = db[table] as Row[];
       db[table] = rows.filter((row) => !targets.has(row)) as never;
+      cascade(table, targets);
       persistDb();
       return respond(
         request,
