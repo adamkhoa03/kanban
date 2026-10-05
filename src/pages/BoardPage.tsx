@@ -1,8 +1,12 @@
+import { ListFilter } from 'lucide-react';
 import { useCallback, useMemo } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { paths } from '@/app/paths';
 import { Header } from '@/components/layout/Header';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Tooltip } from '@/components/ui/tooltip';
 import { UserMenu, useSession } from '@/features/auth';
 import {
   BoardColumn,
@@ -12,9 +16,12 @@ import {
   type BoardActions,
 } from '@/features/board-dnd';
 import {
+  applyCardFilter,
   BoardMenu,
   BoardName,
   cardMetaLookup,
+  countActiveFilters,
+  FilterBar,
   useBoard,
   useBoardSearch,
   useDeleteBoard,
@@ -55,16 +62,32 @@ import {
 import { useAssignCard, useUnassignCard } from '@/features/members';
 import { useInlineEdit } from '@/hooks/useInlineEdit';
 import { cn } from '@/lib/utils';
+import { useUiStore } from '@/stores/ui.store';
 
 export function Component() {
   // The route loader already rejected a missing id
   const { boardId } = useParams<'boardId'>();
   const { board } = useBoard(boardId!);
   const { user } = useSession();
+  const { search, setSearch } = useBoardSearch();
+  const closeCard = useCallback(
+    () => setSearch({ card: undefined }, { replace: true }),
+    [setSearch],
+  );
+  // The columns show the board through the filter bar; meta, the dialog and
+  // the mutations still see the whole of it
+  const visibleBoard = useMemo(
+    () => applyCardFilter(board, search),
+    [board, search],
+  );
+  const activeFilters = countActiveFilters(search);
+  const filterBarOpen = useUiStore((state) => state.filterBarOpen);
+  const toggleFilterBar = useUiStore((state) => state.toggleFilterBar);
+
   const moveCard = useMoveCard(board.id);
   const moveList = useMoveList(board.id);
   const dnd = useDragHandlers({
-    board,
+    board: visibleBoard,
     onMove: moveCard.mutateAsync,
     onMoveList: moveList.mutateAsync,
   });
@@ -75,12 +98,6 @@ export function Component() {
     value: board.name,
     onCommit: (name) => renameBoard.mutate({ boardId: board.id, name }),
   });
-
-  const { search, setSearch } = useBoardSearch();
-  const closeCard = useCallback(
-    () => setSearch({ card: undefined }, { replace: true }),
-    [setSearch],
-  );
 
   const createList = useCreateList(board.id);
   const renameList = useRenameList(board.id);
@@ -135,6 +152,11 @@ export function Component() {
 
   const cardMeta = useMemo(() => cardMetaLookup(board), [board]);
   const empty = dnd.lists.length === 0;
+  const matched = useMemo(() => {
+    let count = 0;
+    for (const cards of dnd.groups.values()) count += cards.length;
+    return count;
+  }, [dnd.groups]);
 
   return (
     <div className="flex h-dvh flex-col">
@@ -155,6 +177,18 @@ export function Component() {
           <BoardName name={board.name} edit={nameEdit} />
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          <Tooltip content="Filters" shortcut="f">
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<ListFilter />}
+              aria-pressed={filterBarOpen}
+              onClick={toggleFilterBar}
+            >
+              Filter
+              {activeFilters > 0 && <Badge>{activeFilters}</Badge>}
+            </Button>
+          </Tooltip>
           <BoardMenu
             board={board}
             onRename={nameEdit.start}
@@ -163,6 +197,14 @@ export function Component() {
           <UserMenu />
         </div>
       </Header>
+      {(filterBarOpen || activeFilters > 0) && (
+        <FilterBar
+          board={board}
+          search={search}
+          setSearch={setSearch}
+          matched={matched}
+        />
+      )}
       <BoardDndContext
         active={dnd.active}
         announcements={dnd.announcements}

@@ -1,12 +1,15 @@
 import { X } from 'lucide-react';
-import type { ComponentProps } from 'react';
+import type { ComponentProps, ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
 import { labelColorClasses, type LabelColor } from './label-colors';
 
 type ChipProps = ComponentProps<'span'> & {
-  color: LabelColor;
+  // From the label palette; left out, the chip is grey
+  color?: LabelColor;
+  // Something before the text, e.g. an avatar
+  icon?: ReactNode;
   // When given, the chip ends in an X that calls it
   onRemove?: () => void;
 };
@@ -14,6 +17,7 @@ type ChipProps = ComponentProps<'span'> & {
 // A label on a card or a filter that is on; step 3 and 11 of its color
 export function Chip({
   color,
+  icon,
   onRemove,
   className,
   children,
@@ -23,11 +27,12 @@ export function Chip({
     <span
       className={cn(
         'inline-flex h-5 max-w-full items-center gap-1 rounded-sm px-1.5 text-sm font-medium',
-        labelColorClasses[color],
+        color ? labelColorClasses[color] : 'bg-gray-3 text-gray-11',
         className,
       )}
       {...props}
     >
+      {icon}
       <span className="truncate">{children}</span>
       {onRemove && (
         <button

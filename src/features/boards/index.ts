@@ -2,10 +2,24 @@ export { boardQueries } from './api/boards.queries';
 export { BoardMenu } from './components/BoardMenu';
 export { BoardName } from './components/BoardName';
 export { CreateBoardDialog } from './components/CreateBoardDialog';
+export { FilterBar } from './components/FilterBar';
+export {
+  applyCardFilter,
+  countActiveFilters,
+  filterCards,
+  NO_FILTER,
+  type CardFilter,
+} from './filters';
 export { useBoard } from './hooks/useBoard';
 export { useBoardMutation } from './hooks/useBoardMutation';
 export { useBoards } from './hooks/useBoards';
-export { useBoardSearch, type BoardSearch } from './hooks/useBoardSearch';
+export {
+  DUE_FILTERS,
+  useBoardSearch,
+  type BoardSearch,
+  type DueFilter,
+  type SetBoardSearch,
+} from './hooks/useBoardSearch';
 export { useCreateBoard } from './hooks/useCreateBoard';
 export { useDeleteBoard } from './hooks/useDeleteBoard';
 export { useRenameBoard } from './hooks/useRenameBoard';
