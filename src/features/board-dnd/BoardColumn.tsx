@@ -4,7 +4,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 
 import { Badge } from '@/components/ui/badge';
 import type { CardMeta } from '@/features/boards';
@@ -21,8 +21,8 @@ import { useInlineEdit } from '@/hooks/useInlineEdit';
 import { useUiStore } from '@/stores/ui.store';
 
 import { ListDragHandle } from './ListDragHandle';
-import { SortableCard } from './SortableCard';
 import type { BoardActions, ListDropData } from './types';
+import { VirtualCardList } from './VirtualCardList';
 
 const transition = { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' };
 
@@ -69,6 +69,7 @@ export function BoardColumn({
     [cards, list.id],
   );
   const ids = useMemo(() => shown.map((card) => card.id), [shown]);
+  const bodyRef = useRef<HTMLDivElement>(null);
   // One "Add card" form open at a time across the board, so the "n"
   // shortcut and the palette can open this column's
   const adding = useUiStore((state) => state.addCardListId === list.id);
@@ -99,16 +100,14 @@ export function BoardColumn({
           onDelete={() => actions.deleteList(list.id)}
         />
       </ListColumnHeader>
-      <ListColumnBody>
+      <ListColumnBody ref={bodyRef}>
         <SortableContext items={ids} strategy={verticalListSortingStrategy}>
-          {shown.map((card) => (
-            <SortableCard
-              key={card.id}
-              card={card}
-              meta={cardMeta(card)}
-              actions={actions}
-            />
-          ))}
+          <VirtualCardList
+            cards={shown}
+            cardMeta={cardMeta}
+            actions={actions}
+            scrollRef={bodyRef}
+          />
         </SortableContext>
       </ListColumnBody>
       <AddCardForm

@@ -27,6 +27,10 @@ const dropAnimation: DropAnimation = {
   easing: 'cubic-bezier(0.2, 0, 0, 1)',
 };
 
+// A travelling column shows its first cards only; the rest would be out of
+// sight anyway, and a long column has far more than fit
+const MAX_OVERLAY_CARDS = 20;
+
 type BoardDndContextProps = {
   active: ActiveItem | null;
   announcements: Announcements;
@@ -79,7 +83,7 @@ export function BoardDndContext({
               <Badge>{active.cards.length}</Badge>
             </ListColumnHeader>
             <ListColumnBody>
-              {active.cards.map((card) => (
+              {active.cards.slice(0, MAX_OVERLAY_CARDS).map((card) => (
                 <CardItem key={card.id} card={card} meta={cardMeta(card)} />
               ))}
             </ListColumnBody>
