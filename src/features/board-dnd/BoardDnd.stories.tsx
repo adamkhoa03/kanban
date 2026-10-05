@@ -20,6 +20,7 @@ import {
   upsertChecklist,
   upsertChecklistItem,
 } from '@/features/checklists';
+import { useAddComment, useDeleteComment } from '@/features/comments';
 import { attachLabel, detachLabel, upsertLabel } from '@/features/labels';
 import { moveList, removeList, renameList } from '@/features/lists';
 import { assignCard, unassignCard } from '@/features/members';
@@ -58,6 +59,9 @@ const initialBoard = buildBoardDetail({
 function Playground() {
   const [board, setBoard] = useState(initialBoard);
   const [openCardId, setOpenCardId] = useState<string | null>(null);
+  // Comments live in the query cache, so they go through the real hooks against the mock
+  const addComment = useAddComment();
+  const deleteComment = useDeleteComment();
   const cardMeta = useMemo(() => cardMetaLookup(board), [board]);
   const dnd = useDragHandlers({
     board,
@@ -99,6 +103,8 @@ function Playground() {
     assignCard: (link) => setBoard((current) => assignCard(current, link)),
     unassignCard: (link) => setBoard((current) => unassignCard(current, link)),
     updateCard: (input) => setBoard((current) => updateCard(current, input)),
+    addComment: addComment.mutate,
+    deleteComment: deleteComment.mutate,
   };
 
   return (
@@ -129,6 +135,7 @@ function Playground() {
           cardId={openCardId}
           cardMeta={cardMeta}
           actions={actions}
+          currentUserId="storybook"
           onClose={() => setOpenCardId(null)}
         />
       )}

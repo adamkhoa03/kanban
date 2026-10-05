@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router';
 
 import { paths } from '@/app/paths';
 import { Header } from '@/components/layout/Header';
-import { UserMenu } from '@/features/auth';
+import { UserMenu, useSession } from '@/features/auth';
 import {
   BoardColumn,
   BoardDndContext,
@@ -38,6 +38,7 @@ import {
   useRenameChecklist,
   useUpdateChecklistItem,
 } from '@/features/checklists';
+import { useAddComment, useDeleteComment } from '@/features/comments';
 import {
   useAttachLabel,
   useCreateLabel,
@@ -59,6 +60,7 @@ export function Component() {
   // The route loader already rejected a missing id
   const { boardId } = useParams<'boardId'>();
   const { board } = useBoard(boardId!);
+  const { user } = useSession();
   const moveCard = useMoveCard(board.id);
   const moveList = useMoveList(board.id);
   const dnd = useDragHandlers({
@@ -99,6 +101,8 @@ export function Component() {
   const assignCard = useAssignCard(board.id);
   const unassignCard = useUnassignCard(board.id);
   const updateCard = useUpdateCard(board.id);
+  const addComment = useAddComment();
+  const deleteComment = useDeleteComment();
   const actions: BoardActions & CardDetailActions = {
     renameList: renameList.mutate,
     deleteList: deleteList.mutate,
@@ -125,6 +129,8 @@ export function Component() {
     assignCard: assignCard.mutate,
     unassignCard: unassignCard.mutate,
     updateCard: updateCard.mutate,
+    addComment: addComment.mutate,
+    deleteComment: deleteComment.mutate,
   };
 
   const cardMeta = useMemo(() => cardMetaLookup(board), [board]);
@@ -192,6 +198,7 @@ export function Component() {
           cardId={search.card}
           cardMeta={cardMeta}
           actions={actions}
+          currentUserId={user.id}
           onClose={closeCard}
         />
       )}

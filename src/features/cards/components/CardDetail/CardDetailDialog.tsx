@@ -4,6 +4,7 @@ import { Dialog, DialogContent } from '@/components/ui/dialog';
 import type { BoardDetail, CardMeta } from '@/features/boards';
 
 import type { Card } from '../../types';
+import { Activity } from './Activity';
 import { Checklists } from './Checklists';
 import { CardDetailContext, type CardDetailActions } from './context';
 import { Header } from './Header';
@@ -14,6 +15,7 @@ type CardDetailDialogProps = {
   cardId: string;
   cardMeta: (card: Card) => CardMeta;
   actions: CardDetailActions;
+  currentUserId: string;
   onClose: () => void;
 };
 
@@ -24,6 +26,7 @@ export function CardDetailDialog({
   cardId,
   cardMeta,
   actions,
+  currentUserId,
   onClose,
 }: CardDetailDialogProps) {
   const card = board.cards.find((candidate) => candidate.id === cardId);
@@ -54,6 +57,7 @@ export function CardDetailDialog({
             list: board.lists.find((list) => list.id === card.listId),
             meta: cardMeta(card),
             actions,
+            currentUserId,
             onClose,
           }}
         >
@@ -61,6 +65,7 @@ export function CardDetailDialog({
           <div className="grid min-h-0 flex-1 md:grid-cols-[1fr_240px]">
             <div className="flex min-h-40 flex-col gap-6 overflow-y-auto p-4">
               <Checklists />
+              <Activity />
             </div>
             <Sidebar />
           </div>

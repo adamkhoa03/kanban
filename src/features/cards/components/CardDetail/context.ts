@@ -7,6 +7,7 @@ import type {
   RenameChecklistInput,
   UpdateChecklistItemInput,
 } from '@/features/checklists';
+import type { Comment } from '@/features/comments';
 import type { CardLabel, Label } from '@/features/labels';
 import type { List } from '@/features/lists';
 import type { CardAssignee } from '@/features/members';
@@ -31,6 +32,8 @@ export type CardDetailActions = {
   assignCard: (link: CardAssignee) => void;
   unassignCard: (link: CardAssignee) => void;
   updateCard: (input: UpdateCardInput) => void;
+  addComment: (comment: Comment) => void;
+  deleteComment: (input: { commentId: string; cardId: string }) => void;
 };
 
 export type CardDetailValue = {
@@ -40,6 +43,8 @@ export type CardDetailValue = {
   list: List | undefined;
   meta: CardMeta;
   actions: CardDetailActions;
+  // Who is looking: comments by them can be deleted
+  currentUserId: string;
   onClose: () => void;
 };
 
