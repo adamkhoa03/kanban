@@ -9,8 +9,9 @@ import { toast } from './toast';
 declare module '@tanstack/react-query' {
   interface Register {
     mutationMeta: {
-      // Shown in the toast when the mutation fails
-      errorMessage?: string;
+      // Shown in the toast when the mutation fails; false when the caller
+      // shows the failure itself, e.g. inline in a form
+      errorMessage?: string | false;
     };
   }
 }
@@ -23,6 +24,7 @@ export function createQueryClient(config: QueryClientConfig = {}) {
     mutationCache: new MutationCache({
       onError: (error, _variables, _onMutateResult, mutation) => {
         if (import.meta.env.DEV) console.error(error);
+        if (mutation.meta?.errorMessage === false) return;
         toast({
           variant: 'error',
           title:
