@@ -33,8 +33,9 @@ test.beforeEach(async ({ page }) => {
 test('a card dragged to another list is still there after a reload', async ({
   page,
 }) => {
-  const card = list(page, 'To do').getByRole('button', {
-    name: 'Write launch checklist',
+  // The card's accessible name also carries its labels and checklist count,
+  // so the title text is the stable handle
+  const card = list(page, 'To do').getByText('Write launch checklist', {
     exact: true,
   });
   await expect(card).toBeVisible();
