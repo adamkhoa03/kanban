@@ -8,6 +8,7 @@ import {
   moveCard,
   removeCard,
   renameCard,
+  updateCard,
   upsertCard,
 } from '@/features/cards';
 import { cardMetaLookup } from '@/features/boards';
@@ -19,7 +20,9 @@ import {
   upsertChecklist,
   upsertChecklistItem,
 } from '@/features/checklists';
+import { attachLabel, detachLabel, upsertLabel } from '@/features/labels';
 import { moveList, removeList, renameList } from '@/features/lists';
+import { assignCard, unassignCard } from '@/features/members';
 import { buildBoardDetail, buildCard, buildList } from '@/test/factories';
 
 import { BoardColumn } from './BoardColumn';
@@ -84,6 +87,18 @@ function Playground() {
       setBoard((current) => updateChecklistItem(current, input)),
     deleteChecklistItem: (itemId) =>
       setBoard((current) => removeChecklistItem(current, itemId)),
+    createLabel: (label, attachTo) =>
+      setBoard((current) =>
+        attachLabel(upsertLabel(current, label), {
+          cardId: attachTo,
+          labelId: label.id,
+        }),
+      ),
+    attachLabel: (link) => setBoard((current) => attachLabel(current, link)),
+    detachLabel: (link) => setBoard((current) => detachLabel(current, link)),
+    assignCard: (link) => setBoard((current) => assignCard(current, link)),
+    unassignCard: (link) => setBoard((current) => unassignCard(current, link)),
+    updateCard: (input) => setBoard((current) => updateCard(current, input)),
   };
 
   return (

@@ -7,6 +7,7 @@ import type {
   Card,
   MoveCardInput,
   RenameCardInput,
+  UpdateCardInput,
 } from './types';
 
 // Pure transformations of BoardDetail. Optimistic updates and realtime events
@@ -56,6 +57,13 @@ export function renameCard(
   { cardId, title }: RenameCardInput,
 ): BoardDetail {
   return patchCard(board, cardId, { title });
+}
+
+export function updateCard(
+  board: BoardDetail,
+  { cardId, ...patch }: UpdateCardInput,
+): BoardDetail {
+  return patchCard(board, cardId, patch);
 }
 
 export function archiveCard(

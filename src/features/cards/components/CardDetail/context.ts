@@ -7,9 +7,11 @@ import type {
   RenameChecklistInput,
   UpdateChecklistItemInput,
 } from '@/features/checklists';
+import type { CardLabel, Label } from '@/features/labels';
 import type { List } from '@/features/lists';
+import type { CardAssignee } from '@/features/members';
 
-import type { Card } from '../../types';
+import type { Card, UpdateCardInput } from '../../types';
 
 // What every part of the dialog does; the page binds these to mutations
 export type CardDetailActions = {
@@ -22,6 +24,13 @@ export type CardDetailActions = {
   addChecklistItem: (item: ChecklistItem) => void;
   updateChecklistItem: (input: UpdateChecklistItemInput) => void;
   deleteChecklistItem: (itemId: string) => void;
+  // A new label goes straight onto the card it was made from
+  createLabel: (label: Label, attachTo: string) => void;
+  attachLabel: (link: CardLabel) => void;
+  detachLabel: (link: CardLabel) => void;
+  assignCard: (link: CardAssignee) => void;
+  unassignCard: (link: CardAssignee) => void;
+  updateCard: (input: UpdateCardInput) => void;
 };
 
 export type CardDetailValue = {

@@ -7,6 +7,7 @@ import type {
   Card,
   MoveCardInput,
   RenameCardInput,
+  UpdateCardInput,
 } from '../types';
 
 // Shared by the board query and realtime payloads, so both produce identical cards
@@ -48,6 +49,14 @@ export const cardsApi = {
     const { error } = await supabase
       .from('cards')
       .update({ title })
+      .eq('id', cardId);
+    if (error) throw new ApiError(error.code, error.message);
+  },
+
+  async update({ cardId, description, dueAt }: UpdateCardInput): Promise<void> {
+    const { error } = await supabase
+      .from('cards')
+      .update({ description, due_at: dueAt })
       .eq('id', cardId);
     if (error) throw new ApiError(error.code, error.message);
   },

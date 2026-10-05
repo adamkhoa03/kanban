@@ -1,6 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import type { ComponentProps } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -11,10 +10,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { ColorPicker } from '@/components/ui/color-picker';
 import { Field } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
-import { LABEL_COLORS, swatchColorClasses } from '@/components/ui/label-colors';
-import { cn } from '@/lib/utils';
 
 import { boardSchema, type BoardFormInput } from '../schemas/board.schema';
 
@@ -49,6 +47,7 @@ type CreateBoardFormProps = Pick<CreateBoardDialogProps, 'onCreate'> & {
 function CreateBoardForm({ onCreate, pending }: CreateBoardFormProps) {
   const {
     register,
+    control,
     handleSubmit,
     formState: { errors },
   } = useForm<BoardFormInput>({
@@ -75,26 +74,20 @@ function CreateBoardForm({ onCreate, pending }: CreateBoardFormProps) {
           {...register('name')}
         />
       </Field>
-      <fieldset className="flex flex-col gap-1.5">
-        <legend className="text-sm font-medium">Color</legend>
-        <div className="flex flex-wrap gap-2">
-          <Swatch
-            value=""
-            label="No color"
-            className="border bg-gray-3"
-            {...register('bg')}
-          />
-          {LABEL_COLORS.map((color) => (
-            <Swatch
-              key={color}
-              value={color}
-              label={color}
-              className={swatchColorClasses[color]}
-              {...register('bg')}
+      <div className="flex flex-col gap-1.5">
+        <span className="text-sm font-medium">Color</span>
+        <Controller
+          name="bg"
+          control={control}
+          render={({ field }) => (
+            <ColorPicker
+              allowNone
+              value={field.value || null}
+              onChange={(color) => field.onChange(color ?? '')}
             />
-          ))}
-        </div>
-      </fieldset>
+          )}
+        />
+      </div>
       <DialogFooter>
         <DialogClose asChild>
           <Button type="button" variant="secondary">
@@ -106,27 +99,5 @@ function CreateBoardForm({ onCreate, pending }: CreateBoardFormProps) {
         </Button>
       </DialogFooter>
     </form>
-  );
-}
-
-type SwatchProps = ComponentProps<'input'> & { label: string };
-
-// A radio drawn as a color square; the ring marks the picked one
-function Swatch({ label, className, ...props }: SwatchProps) {
-  return (
-    <label className="flex cursor-pointer">
-      <input
-        type="radio"
-        className="peer sr-only"
-        aria-label={label}
-        {...props}
-      />
-      <span
-        className={cn(
-          'size-7 rounded-md outline-focus outline-offset-2 peer-checked:ring-2 peer-checked:ring-accent-8 peer-checked:ring-offset-2 peer-checked:ring-offset-bg peer-focus-visible:outline-2',
-          className,
-        )}
-      />
-    </label>
   );
 }

@@ -20,6 +20,13 @@ export type RenameCardInput = {
   title: string;
 };
 
+// Fields the detail dialog edits one at a time; null clears
+export type UpdateCardInput = {
+  cardId: string;
+  description?: string | null;
+  dueAt?: string | null;
+};
+
 // null brings an archived card back
 export type ArchiveCardInput = {
   cardId: string;

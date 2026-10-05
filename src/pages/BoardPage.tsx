@@ -28,6 +28,7 @@ import {
   useDeleteCard,
   useMoveCard,
   useRenameCard,
+  useUpdateCard,
 } from '@/features/cards';
 import {
   useAddChecklistItem,
@@ -38,6 +39,11 @@ import {
   useUpdateChecklistItem,
 } from '@/features/checklists';
 import {
+  useAttachLabel,
+  useCreateLabel,
+  useDetachLabel,
+} from '@/features/labels';
+import {
   AddListForm,
   newList,
   useCreateList,
@@ -45,6 +51,7 @@ import {
   useMoveList,
   useRenameList,
 } from '@/features/lists';
+import { useAssignCard, useUnassignCard } from '@/features/members';
 import { useInlineEdit } from '@/hooks/useInlineEdit';
 import { cn } from '@/lib/utils';
 
@@ -86,6 +93,12 @@ export function Component() {
   const addChecklistItem = useAddChecklistItem(board.id);
   const updateChecklistItem = useUpdateChecklistItem(board.id);
   const deleteChecklistItem = useDeleteChecklistItem(board.id);
+  const createLabel = useCreateLabel(board.id);
+  const attachLabel = useAttachLabel(board.id);
+  const detachLabel = useDetachLabel(board.id);
+  const assignCard = useAssignCard(board.id);
+  const unassignCard = useUnassignCard(board.id);
+  const updateCard = useUpdateCard(board.id);
   const actions: BoardActions & CardDetailActions = {
     renameList: renameList.mutate,
     deleteList: deleteList.mutate,
@@ -101,6 +114,17 @@ export function Component() {
     addChecklistItem: addChecklistItem.mutate,
     updateChecklistItem: updateChecklistItem.mutate,
     deleteChecklistItem: deleteChecklistItem.mutate,
+    // Attached only once the label exists, or the link would hit a missing row
+    createLabel: (label, attachTo) =>
+      createLabel.mutate(label, {
+        onSuccess: () =>
+          attachLabel.mutate({ cardId: attachTo, labelId: label.id }),
+      }),
+    attachLabel: attachLabel.mutate,
+    detachLabel: detachLabel.mutate,
+    assignCard: assignCard.mutate,
+    unassignCard: unassignCard.mutate,
+    updateCard: updateCard.mutate,
   };
 
   const cardMeta = useMemo(() => cardMetaLookup(board), [board]);
