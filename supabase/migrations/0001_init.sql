@@ -1,5 +1,5 @@
 -- Initial schema. Row level security is on for every table but no policy exists
--- yet, so nothing is reachable through the API until 0002_rls.sql adds them.
+-- yet, so nothing is reachable through the API until 0004_rls.sql adds them.
 
 create type public.board_role as enum ('owner', 'member', 'viewer');
 

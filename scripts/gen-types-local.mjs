@@ -24,8 +24,9 @@ const binOf = (pkg) => {
 };
 
 const db = await PGlite.create();
-// Migrations reference auth.users, which Supabase provides outside our
-// migrations; only the columns they touch are stubbed here
+// Migrations reference auth.users, auth.uid() and the API roles, which
+// Supabase provides outside our migrations; only what they touch is stubbed
+// here, auth.uid() exactly as Supabase defines it
 await db.exec(`
   create schema auth;
   create table auth.users (
@@ -33,6 +34,14 @@ await db.exec(`
     email text,
     raw_user_meta_data jsonb not null default '{}'::jsonb
   );
+  create function auth.uid() returns uuid language sql stable as $$
+    select coalesce(
+      nullif(current_setting('request.jwt.claim.sub', true), ''),
+      (nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub')
+    )::uuid
+  $$;
+  create role anon nologin;
+  create role authenticated nologin;
 `);
 for (const file of readdirSync(migrationsDir)
   .filter((f) => f.endsWith('.sql'))
