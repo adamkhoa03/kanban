@@ -23,6 +23,12 @@ insert into public.workspaces (id, name, owner_id) values
   ('00000000-0000-4000-8000-000000000101', 'Demo workspace', '00000000-0000-4000-8000-000000000001')
 on conflict (id) do nothing;
 
+-- handle_new_user gave the demo user a workspace of its own; the fixed one above
+-- takes its place so the sample data keeps its ids
+delete from public.workspaces
+where owner_id = '00000000-0000-4000-8000-000000000001'
+  and id <> '00000000-0000-4000-8000-000000000101';
+
 insert into public.boards (id, workspace_id, name, created_by) values
   ('00000000-0000-4000-8000-000000000201', '00000000-0000-4000-8000-000000000101', 'Product launch', '00000000-0000-4000-8000-000000000001')
 on conflict (id) do nothing;
