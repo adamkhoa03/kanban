@@ -7,6 +7,11 @@ export type Json =
   | Json[];
 
 export type Database = {
+  // Allows to automatically instantiate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: '14.18';
+  };
   public: {
     Tables: {
       activities: {
@@ -16,7 +21,7 @@ export type Database = {
           card_id: string | null;
           created_at: string;
           id: string;
-          payload: NonNullable<Json>;
+          payload: Json;
           type: string;
         };
         Insert: {
@@ -25,7 +30,7 @@ export type Database = {
           card_id?: string | null;
           created_at?: string;
           id?: string;
-          payload?: NonNullable<Json>;
+          payload?: Json;
           type: string;
         };
         Update: {
@@ -34,7 +39,7 @@ export type Database = {
           card_id?: string | null;
           created_at?: string;
           id?: string;
-          payload?: NonNullable<Json>;
+          payload?: Json;
           type?: string;
         };
         Relationships: [
