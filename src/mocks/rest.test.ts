@@ -29,7 +29,7 @@ describe('mock PostgREST', () => {
     expect(Object.keys(board.cards[0])).toEqual(['id', 'list_id']);
 
     const ordered = await fetch(
-      `${REST}/lists?select=title&order=position.desc`,
+      `${REST}/lists?select=title&board_id=eq.${boardId}&order=position.desc`,
     );
     expect(await ordered.json()).toEqual([
       { title: 'Done' },
@@ -48,6 +48,7 @@ describe('mock PostgREST', () => {
 
   it('inserts, updates and deletes rows', async () => {
     const list = db.lists[0];
+    const before = db.cards.length;
     const created = await fetch(`${REST}/cards?select=*`, {
       method: 'POST',
       headers: { ...REPRESENTATION, ...SINGLE },
@@ -62,7 +63,7 @@ describe('mock PostgREST', () => {
     const card = await created.json();
     expect(card).toMatchObject({ title: 'New card', description: null });
     expect(card.id).toMatch(/^[0-9a-f-]{36}$/);
-    expect(db.cards).toHaveLength(6);
+    expect(db.cards).toHaveLength(before + 1);
 
     const updated = await fetch(`${REST}/cards?id=eq.${card.id}&select=*`, {
       method: 'PATCH',
@@ -79,7 +80,7 @@ describe('mock PostgREST', () => {
       method: 'DELETE',
     });
     expect(deleted.status).toBe(204);
-    expect(db.cards).toHaveLength(5);
+    expect(db.cards).toHaveLength(before);
   });
 
   it('rejects operators it does not emulate instead of guessing', async () => {

@@ -7,14 +7,13 @@ import { boardsApi } from './boards.api';
 describe('boardsApi', () => {
   it('lists boards as camelCase DTOs', async () => {
     const boards = await boardsApi.list();
-    expect(boards).toEqual([
-      {
-        id: db.boards[0].id,
-        workspaceId: db.workspaces[0].id,
-        name: 'Product launch',
-        bg: null,
-      },
-    ]);
+    expect(boards).toHaveLength(db.boards.length);
+    expect(boards).toContainEqual({
+      id: db.boards[0].id,
+      workspaceId: db.workspaces[0].id,
+      name: 'Product launch',
+      bg: null,
+    });
   });
 
   it('loads a board with its lists sorted by position and its cards flat', async () => {
