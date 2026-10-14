@@ -20,6 +20,7 @@ import {
 import { useInlineEdit } from '@/hooks/useInlineEdit';
 import { useUiStore } from '@/stores/ui.store';
 
+import { animateLayoutChanges } from './animation';
 import { ListDragHandle } from './ListDragHandle';
 import type { BoardActions, ListDropData } from './types';
 import { VirtualCardList } from './VirtualCardList';
@@ -54,6 +55,7 @@ export function BoardColumn({
     id: list.id,
     data: { type: 'list', list } satisfies ListDropData,
     transition,
+    animateLayoutChanges,
   });
   const titleEdit = useInlineEdit({
     value: list.title,

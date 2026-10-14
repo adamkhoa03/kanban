@@ -11,6 +11,7 @@ import {
 } from '@/features/cards';
 import { useInlineEdit } from '@/hooks/useInlineEdit';
 
+import { animateLayoutChanges } from './animation';
 import type { BoardActions, CardDragData } from './types';
 
 const transition = { duration: 200, easing: 'cubic-bezier(0.2, 0, 0, 1)' };
@@ -37,6 +38,7 @@ export function SortableCard({ card, meta, actions }: SortableCardProps) {
     id: card.id,
     data: { type: 'card', card } satisfies CardDragData,
     transition,
+    animateLayoutChanges,
   });
   const edit = useInlineEdit({
     value: card.title,
