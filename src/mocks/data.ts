@@ -258,6 +258,8 @@ function seed(): Db {
         created_at: hoursAgo(3),
       },
     ],
+    // Invites only exist against Supabase; the mock has no RPCs for them
+    invites: [],
   };
 }
 
@@ -266,7 +268,7 @@ function seed(): Db {
 // seed changes shape and stale data is thrown away. Tests run with the mock
 // transport off and always start from the seed.
 const STORAGE_KEY = 'kanban:mock-db';
-const SEED_VERSION = 3;
+const SEED_VERSION = 4;
 const persistent = import.meta.env.VITE_API_MOCK === 'true';
 
 function load(): Db {

@@ -1,5 +1,5 @@
-import { ListFilter } from 'lucide-react';
-import { useCallback, useMemo } from 'react';
+import { ListFilter, UserPlus } from 'lucide-react';
+import { useCallback, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router';
 
 import { paths } from '@/app/paths';
@@ -46,6 +46,7 @@ import {
   useUpdateChecklistItem,
 } from '@/features/checklists';
 import { useAddComment, useDeleteComment } from '@/features/comments';
+import { ShareDialog } from '@/features/invites';
 import {
   useAttachLabel,
   useCreateLabel,
@@ -83,6 +84,7 @@ export function Component() {
     [board, search],
   );
   const activeFilters = countActiveFilters(search);
+  const [sharing, setSharing] = useState(false);
   const filterBarOpen = useUiStore((state) => state.filterBarOpen);
   const toggleFilterBar = useUiStore((state) => state.toggleFilterBar);
 
@@ -192,6 +194,14 @@ export function Component() {
               {activeFilters > 0 && <Badge>{activeFilters}</Badge>}
             </Button>
           </Tooltip>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<UserPlus />}
+            onClick={() => setSharing(true)}
+          >
+            Share
+          </Button>
           <BoardMenu
             board={board}
             onRename={nameEdit.start}
@@ -247,6 +257,7 @@ export function Component() {
           onClose={closeCard}
         />
       )}
+      <ShareDialog board={board} open={sharing} onOpenChange={setSharing} />
     </div>
   );
 }

@@ -349,6 +349,41 @@ export type Database = {
           },
         ];
       };
+      invites: {
+        Row: {
+          board_id: string;
+          created_at: string;
+          created_by: string | null;
+          expires_at: string;
+          id: string;
+          role: Database['public']['Enums']['board_role'];
+        };
+        Insert: {
+          board_id: string;
+          created_at?: string;
+          created_by?: string | null;
+          expires_at?: string;
+          id?: string;
+          role?: Database['public']['Enums']['board_role'];
+        };
+        Update: {
+          board_id?: string;
+          created_at?: string;
+          created_by?: string | null;
+          expires_at?: string;
+          id?: string;
+          role?: Database['public']['Enums']['board_role'];
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'invites_board_id_fkey';
+            columns: ['board_id'];
+            isOneToOne: false;
+            referencedRelation: 'boards';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       labels: {
         Row: {
           board_id: string;
@@ -448,7 +483,18 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
-      [_ in never]: never;
+      accept_invite: { Args: { invite_id: string }; Returns: string };
+      invite_preview: {
+        Args: { invite_id: string };
+        Returns: {
+          already_member: boolean;
+          board_id: string;
+          board_name: string;
+          expires_at: string;
+          invited_by: string;
+          role: Database['public']['Enums']['board_role'];
+        }[];
+      };
     };
     Enums: {
       board_role: 'owner' | 'member' | 'viewer';

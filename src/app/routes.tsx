@@ -20,7 +20,6 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
           loader: redirectWhenSignedIn(queryClient),
           lazy: () => import('@/pages/LoginPage'),
         },
-        { path: 'invite/:token', lazy: () => import('@/pages/InvitePage') },
         {
           // Layout route without `path`: guards everything below, adds nothing to the URL
           loader: requireSession(queryClient),
@@ -36,6 +35,8 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
               loader: boardLoader(queryClient),
               lazy: () => import('@/pages/BoardPage'),
             },
+            // Signed out, the guard sends you to log in and back here
+            { path: 'invite/:token', lazy: () => import('@/pages/InvitePage') },
           ],
         },
       ],
