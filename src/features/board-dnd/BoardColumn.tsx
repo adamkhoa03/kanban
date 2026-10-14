@@ -87,7 +87,10 @@ export function BoardColumn({
         transition: activeTransition,
       }}
     >
-      <ListColumnHeader className="cursor-move" {...listeners}>
+      <ListColumnHeader
+        className="cursor-move pointer-coarse:select-none"
+        {...listeners}
+      >
         <ListDragHandle
           ref={setActivatorNodeRef}
           title={list.title}

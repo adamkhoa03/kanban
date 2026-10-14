@@ -12,11 +12,12 @@ import type { CardLabel, Label } from '@/features/labels';
 import type { List } from '@/features/lists';
 import type { CardAssignee } from '@/features/members';
 
-import type { Card, UpdateCardInput } from '../../types';
+import type { Card, MoveCardInput, UpdateCardInput } from '../../types';
 
 // What every part of the dialog does; the page binds these to mutations
 export type CardDetailActions = {
   renameCard: (input: { cardId: string; title: string }) => void;
+  moveCard: (input: MoveCardInput) => void;
   archiveCard: (cardId: string) => void;
   restoreCard: (cardId: string) => void;
   deleteCard: (cardId: string) => void;

@@ -133,6 +133,7 @@ export function Component() {
     deleteList: deleteList.mutate,
     createCard: createCard.mutate,
     renameCard: renameCard.mutate,
+    moveCard: moveCard.mutate,
     archiveCard: (cardId) =>
       archiveCard.mutate({ cardId, archivedAt: new Date().toISOString() }),
     restoreCard: restoreCard.mutate,
@@ -195,18 +196,20 @@ export function Component() {
               aria-pressed={filterBarOpen}
               onClick={toggleFilterBar}
             >
-              Filter
+              <span className="max-md:sr-only">Filter</span>
               {activeFilters > 0 && <Badge>{activeFilters}</Badge>}
             </Button>
           </Tooltip>
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={<UserPlus />}
-            onClick={() => setSharing(true)}
-          >
-            Share
-          </Button>
+          <Tooltip content="Share board">
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<UserPlus />}
+              onClick={() => setSharing(true)}
+            >
+              <span className="max-md:sr-only">Share</span>
+            </Button>
+          </Tooltip>
           <BoardMenu
             board={board}
             onRename={nameEdit.start}
@@ -232,7 +235,7 @@ export function Component() {
       >
         <main
           className={cn(
-            'flex min-h-0 flex-1 gap-3 overflow-x-auto p-3',
+            'flex min-h-0 flex-1 gap-3 overflow-x-auto p-3 max-md:snap-x max-md:snap-mandatory max-md:scroll-px-3',
             empty ? 'items-center justify-center' : 'items-start',
           )}
         >

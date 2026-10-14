@@ -3,7 +3,8 @@ import {
   DragOverlay,
   KeyboardSensor,
   MeasuringStrategy,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   type Announcements,
@@ -49,7 +50,11 @@ export function BoardDndContext({
 }: BoardDndContextProps) {
   const sensors = useSensors(
     // A few pixels of travel first, so a plain click still opens the card
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
+    // Touch: press and hold to drag, so a swipe still scrolls (DESIGN 9)
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 250, tolerance: 5 },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
       // Space picks up and drops (DESIGN section 8); Enter stays free to open a card

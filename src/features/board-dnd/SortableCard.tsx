@@ -56,7 +56,8 @@ export function SortableCard({ card, meta, actions }: SortableCardProps) {
   return (
     <div
       ref={setNodeRef}
-      className="group relative"
+      // A long press drags on touch screens, so it must not select text
+      className="group relative pointer-coarse:select-none"
       style={{
         transform: CSS.Translate.toString(transform),
         transition: activeTransition,
@@ -90,7 +91,7 @@ export function SortableCard({ card, meta, actions }: SortableCardProps) {
       {!edit.editing && !isDragging && (
         <CardMenu
           card={card}
-          className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
+          className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100"
           onRename={edit.start}
           onArchive={() => actions.archiveCard(card.id)}
           onDelete={() => actions.deleteCard(card.id)}

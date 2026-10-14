@@ -3,6 +3,7 @@ import type { ComponentProps } from 'react';
 import { cn } from '@/lib/utils';
 
 import type { List } from '../types';
+import { columnSize } from './column-size';
 
 type ListColumnProps = ComponentProps<'section'> & {
   list: List;
@@ -24,7 +25,8 @@ export function ListColumn({
       // So a shortcut can tell which column has the focus
       data-list-id={list.id}
       className={cn(
-        'flex max-h-full w-68 shrink-0 flex-col rounded-lg bg-gray-2 p-2',
+        'flex max-h-full flex-col rounded-lg bg-gray-2 p-2',
+        columnSize,
         placeholder &&
           'border border-dashed border-gray-7 bg-transparent *:invisible',
         className,

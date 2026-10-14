@@ -73,6 +73,7 @@ function Playground() {
     deleteList: (listId) => setBoard((current) => removeList(current, listId)),
     createCard: (card) => setBoard((current) => upsertCard(current, card)),
     renameCard: (input) => setBoard((current) => renameCard(current, input)),
+    moveCard: (input) => setBoard((current) => moveCard(current, input)),
     archiveCard: (cardId) =>
       setBoard((current) =>
         archiveCard(current, { cardId, archivedAt: new Date().toISOString() }),

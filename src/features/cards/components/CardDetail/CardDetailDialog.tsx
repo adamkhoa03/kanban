@@ -78,8 +78,9 @@ export function CardDetailDialog({
               </Button>
             </div>
           )}
-          <div className="grid min-h-0 flex-1 md:grid-cols-[1fr_240px]">
-            <div className="flex min-h-40 flex-col gap-6 overflow-y-auto p-4">
+          {/* One column under 1024: the whole body scrolls, properties last */}
+          <div className="grid min-h-0 flex-1 max-lg:overflow-y-auto lg:grid-cols-[1fr_240px]">
+            <div className="flex min-h-40 flex-col gap-6 p-4 lg:overflow-y-auto">
               <Description />
               <Checklists />
               <Activity />

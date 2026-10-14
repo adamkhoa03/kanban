@@ -40,7 +40,7 @@ export function Component() {
           <UserMenu />
         </div>
       </Header>
-      <main className="flex flex-col gap-4 p-6">
+      <main className="flex flex-col gap-4 p-6 max-md:p-4">
         <h1 className="text-xl font-semibold">Boards</h1>
         {boards.length === 0 ? (
           <div className="flex flex-col items-center gap-3 py-16 text-text-muted">
@@ -51,13 +51,13 @@ export function Component() {
             </Button>
           </div>
         ) : (
-          <ul className="grid grid-cols-[repeat(auto-fill,240px)] gap-3">
+          <ul className="grid grid-cols-[repeat(auto-fill,240px)] gap-3 max-md:grid-cols-1">
             {boards.map((board) => (
               <li key={board.id}>
                 <Link
                   to={paths.board(board.id)}
                   className={cn(
-                    'focus-ring flex h-30 w-60 flex-col justify-end rounded-lg p-3 text-md font-medium transition-colors duration-120 ease-out',
+                    'focus-ring flex h-30 w-60 flex-col justify-end rounded-lg p-3 text-md font-medium transition-colors duration-120 ease-out max-md:w-full',
                     board.bg && isLabelColor(board.bg)
                       ? solidColorClasses[board.bg]
                       : 'bg-gray-3 text-text hover:bg-gray-4',
@@ -71,7 +71,7 @@ export function Component() {
               <button
                 type="button"
                 onClick={() => setCreating(true)}
-                className="focus-ring flex h-30 w-60 items-center justify-center gap-1.5 rounded-lg border border-dashed border-gray-7 text-base text-text-muted transition-colors duration-120 ease-out hover:bg-gray-2 hover:text-text [&_svg]:size-4"
+                className="focus-ring flex h-30 w-60 items-center justify-center gap-1.5 rounded-lg border border-dashed border-gray-7 text-base text-text-muted transition-colors duration-120 ease-out hover:bg-gray-2 hover:text-text max-md:w-full [&_svg]:size-4"
               >
                 <Plus />
                 New board

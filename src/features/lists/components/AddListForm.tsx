@@ -4,6 +4,9 @@ import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Tooltip } from '@/components/ui/tooltip';
+import { cn } from '@/lib/utils';
+
+import { columnSize } from './column-size';
 
 type AddListFormProps = {
   onCreate: (title: string) => void;
@@ -42,7 +45,10 @@ export function AddListForm({
       return (
         <button
           type="button"
-          className="focus-ring flex h-40 w-68 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-dashed border-gray-7 text-base text-text-muted transition-colors duration-120 ease-out hover:bg-gray-2 hover:text-text [&_svg]:size-4"
+          className={cn(
+            'focus-ring flex h-40 items-center justify-center gap-1.5 rounded-lg border border-dashed border-gray-7 text-base text-text-muted transition-colors duration-120 ease-out hover:bg-gray-2 hover:text-text [&_svg]:size-4',
+            columnSize,
+          )}
           onClick={() => setOpen(true)}
         >
           <Plus />
@@ -54,7 +60,7 @@ export function AddListForm({
       <Button
         variant="ghost"
         icon={<Plus />}
-        className="w-68 shrink-0 justify-start"
+        className={cn('justify-start', columnSize)}
         onClick={() => setOpen(true)}
       >
         Add list
@@ -66,7 +72,7 @@ export function AddListForm({
     <form
       onSubmit={submit}
       onKeyDown={onKeyDown}
-      className="flex w-68 shrink-0 flex-col gap-2 rounded-lg bg-gray-2 p-2"
+      className={cn('flex flex-col gap-2 rounded-lg bg-gray-2 p-2', columnSize)}
     >
       <Input
         size="sm"
