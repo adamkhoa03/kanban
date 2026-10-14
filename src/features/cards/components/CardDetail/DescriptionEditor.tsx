@@ -51,7 +51,7 @@ export default function DescriptionEditor({
 
   // Someone else may have changed the text while the card was open
   useEffect(() => {
-    if (!editor || editor.isFocused) return;
+    if (!editor || editor.isDestroyed || editor.isFocused) return;
     const shown = editor.isEmpty ? null : editor.getHTML();
     if (shown !== value) editor.commands.setContent(value ?? '');
   }, [editor, value]);
