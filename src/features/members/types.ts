@@ -10,6 +10,8 @@ export type BoardMember = {
   profile: Profile | null;
 };
 
+export type MemberRef = Pick<BoardMember, 'boardId' | 'userId'>;
+
 export type CardAssignee = {
   cardId: string;
   userId: string;

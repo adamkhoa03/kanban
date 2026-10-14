@@ -1,6 +1,6 @@
 import type { BoardDetail } from '@/features/boards';
 
-import type { CardAssignee } from './types';
+import type { CardAssignee, MemberRef } from './types';
 
 const sameLink = (a: CardAssignee, b: CardAssignee) =>
   a.cardId === b.cardId && a.userId === b.userId;
@@ -25,5 +25,15 @@ export function unassignCard(
     cardAssignees: board.cardAssignees.filter(
       (existing) => !sameLink(existing, link),
     ),
+  };
+}
+
+export function removeMember(
+  board: BoardDetail,
+  { userId }: MemberRef,
+): BoardDetail {
+  return {
+    ...board,
+    members: board.members.filter((member) => member.userId !== userId),
   };
 }

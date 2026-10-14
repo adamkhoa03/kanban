@@ -3,7 +3,7 @@ import { ApiError } from '@/lib/api-error';
 import { supabase } from '@/lib/supabase';
 import type { Tables } from '@/types/database.types';
 
-import type { BoardMember, CardAssignee } from '../types';
+import type { BoardMember, CardAssignee, MemberRef } from '../types';
 
 export function toMember(
   row: Tables<'board_members'>,
@@ -34,6 +34,18 @@ export const cardAssigneesApi = {
       .from('card_assignees')
       .delete()
       .eq('card_id', cardId)
+      .eq('user_id', userId);
+    if (error) throw new ApiError(error.code, error.message);
+  },
+};
+
+export const boardMembersApi = {
+  // An owner removing someone, or anyone leaving
+  async remove({ boardId, userId }: MemberRef): Promise<void> {
+    const { error } = await supabase
+      .from('board_members')
+      .delete()
+      .eq('board_id', boardId)
       .eq('user_id', userId);
     if (error) throw new ApiError(error.code, error.message);
   },
