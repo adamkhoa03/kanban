@@ -1,14 +1,8 @@
--- Realtime for an open board. The database broadcasts every change to a
--- board's rows on that board's private channel, `board:<id>`, and only its
--- members may join the channel, to receive those changes and to share who is
--- looking at the board (presence).
---
--- Broadcast rather than postgres_changes: postgres_changes sends deletes past
--- row level security and past any filter, so every signed-in user would get
--- the keys of every deleted row, and the tables under a card have no board_id
--- to filter on.
+-- Realtime per board: triggers broadcast row changes to the private channel
+-- `board:<id>`, which only members can join. Not postgres_changes: it sends
+-- deletes past RLS and can't filter tables that have no board_id.
 
--- The board a realtime topic names, or null for any other topic
+-- 'board:<uuid>' -> uuid, anything else -> null
 create function private.board_id_of_topic(topic text)
 returns uuid
 language sql
@@ -20,7 +14,6 @@ as $$
   end;
 $$;
 
--- Sends one changed row to the channel of the board it belongs to
 create function private.broadcast_board_change()
 returns trigger
 language plpgsql
@@ -40,8 +33,7 @@ begin
     else (changed ->> 'board_id')::uuid
   end;
 
-  -- Rows a cascade removes go unannounced: the deleted board, list, card or
-  -- checklist above them already tells every client to drop them
+  -- Skip rows removed by a cascade; the parent's delete covers them
   if target_board is null then
     return null;
   end if;
@@ -68,7 +60,7 @@ begin
       old
     );
   exception when others then
-    -- Realtime is best effort: a broadcast that fails must never undo the write
+    -- Best effort: never fail the write over realtime
     raise warning 'broadcast of % on % to board % failed: %',
       tg_op, tg_table_name, target_board, sqlerrm;
   end;
@@ -80,7 +72,7 @@ revoke all on function private.board_id_of_topic(text) from public;
 revoke all on function private.broadcast_board_change() from public;
 grant execute on function private.board_id_of_topic(text) to authenticated;
 
--- A new board has nobody listening yet, so boards only announce updates and deletes
+-- No one listens to a board before it exists
 create trigger broadcast_board_change
 after update or delete on public.boards
 for each row execute function private.broadcast_board_change();
@@ -121,19 +113,16 @@ create trigger broadcast_board_change
 after insert or update or delete on public.comments
 for each row execute function private.broadcast_board_change();
 
--- Activities are only ever written, by the log_card_activity trigger
+-- Only ever inserted, by log_card_activity
 create trigger broadcast_board_change
 after insert on public.activities
 for each row execute function private.broadcast_board_change();
 
--- Who may use a board's channel. Members receive what the database broadcasts
--- there and the presence of the others.
 create policy "Board members receive their board channel"
 on realtime.messages for select to authenticated
 using (private.is_board_member(private.board_id_of_topic(realtime.topic())));
 
--- Members may only announce their own presence: nobody but the database
--- broadcasts on a board channel, so a client cannot fake a change
+-- Clients may only send presence; changes come from the database alone
 create policy "Board members share presence on their board channel"
 on realtime.messages for insert to authenticated
 with check (
