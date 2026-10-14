@@ -1,3 +1,4 @@
+export { toBoard } from './api/boards.api';
 export { boardQueries } from './api/boards.queries';
 export { BoardMenu } from './components/BoardMenu';
 export { BoardName } from './components/BoardName';

@@ -27,6 +27,15 @@ export function upsertLabel(board: BoardDetail, label: Label): BoardDetail {
   return { ...board, labels: labels.sort(byName) };
 }
 
+// Its links to cards go with it, as the database cascade does
+export function removeLabel(board: BoardDetail, labelId: string): BoardDetail {
+  return {
+    ...board,
+    labels: board.labels.filter((label) => label.id !== labelId),
+    cardLabels: board.cardLabels.filter((link) => link.labelId !== labelId),
+  };
+}
+
 // Idempotent, so a realtime echo of our own write changes nothing
 export function attachLabel(board: BoardDetail, link: CardLabel): BoardDetail {
   if (board.cardLabels.some((existing) => sameLink(existing, link))) {

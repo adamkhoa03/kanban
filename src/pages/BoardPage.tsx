@@ -60,6 +60,7 @@ import {
   useRenameList,
 } from '@/features/lists';
 import { useAssignCard, useUnassignCard } from '@/features/members';
+import { BoardViewers, useBoardChannel } from '@/features/realtime';
 import { useInlineEdit } from '@/hooks/useInlineEdit';
 import { cn } from '@/lib/utils';
 import { useUiStore } from '@/stores/ui.store';
@@ -68,6 +69,7 @@ export function Component() {
   // The route loader already rejected a missing id
   const { boardId } = useParams<'boardId'>();
   const { board } = useBoard(boardId!);
+  const viewers = useBoardChannel(board.id);
   const { user } = useSession();
   const { search, setSearch } = useBoardSearch();
   const closeCard = useCallback(
@@ -177,6 +179,7 @@ export function Component() {
           <BoardName name={board.name} edit={nameEdit} />
         </nav>
         <div className="ml-auto flex items-center gap-2">
+          <BoardViewers viewers={viewers} />
           <Tooltip content="Filters" shortcut="f">
             <Button
               variant="secondary"
