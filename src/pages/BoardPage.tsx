@@ -28,6 +28,7 @@ import {
   useRenameBoard,
 } from '@/features/boards';
 import {
+  ArchivedCardsDialog,
   CardDetailDialog,
   type CardDetailActions,
   useArchiveCard,
@@ -35,6 +36,7 @@ import {
   useDeleteCard,
   useMoveCard,
   useRenameCard,
+  useRestoreCard,
   useUpdateCard,
 } from '@/features/cards';
 import {
@@ -85,6 +87,7 @@ export function Component() {
   );
   const activeFilters = countActiveFilters(search);
   const [sharing, setSharing] = useState(false);
+  const [showingArchived, setShowingArchived] = useState(false);
   const filterBarOpen = useUiStore((state) => state.filterBarOpen);
   const toggleFilterBar = useUiStore((state) => state.toggleFilterBar);
 
@@ -109,6 +112,7 @@ export function Component() {
   const createCard = useCreateCard(board.id);
   const renameCard = useRenameCard(board.id);
   const archiveCard = useArchiveCard(board.id);
+  const restoreCard = useRestoreCard(board.id);
   const deleteCard = useDeleteCard(board.id);
   const createChecklist = useCreateChecklist(board.id);
   const renameChecklist = useRenameChecklist(board.id);
@@ -131,6 +135,7 @@ export function Component() {
     renameCard: renameCard.mutate,
     archiveCard: (cardId) =>
       archiveCard.mutate({ cardId, archivedAt: new Date().toISOString() }),
+    restoreCard: restoreCard.mutate,
     deleteCard: deleteCard.mutate,
     openCard: (cardId) => setSearch({ card: cardId }),
     createChecklist: createChecklist.mutate,
@@ -205,6 +210,7 @@ export function Component() {
           <BoardMenu
             board={board}
             onRename={nameEdit.start}
+            onShowArchived={() => setShowingArchived(true)}
             onDelete={() => deleteBoard.mutate(board.id)}
           />
           <UserMenu />
@@ -258,6 +264,17 @@ export function Component() {
         />
       )}
       <ShareDialog board={board} open={sharing} onOpenChange={setSharing} />
+      <ArchivedCardsDialog
+        board={board}
+        open={showingArchived}
+        onOpenChange={setShowingArchived}
+        onOpenCard={(cardId) => {
+          setShowingArchived(false);
+          setSearch({ card: cardId });
+        }}
+        onRestore={restoreCard.mutate}
+        onDelete={deleteCard.mutate}
+      />
     </div>
   );
 }

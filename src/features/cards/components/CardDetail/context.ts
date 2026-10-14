@@ -18,6 +18,7 @@ import type { Card, UpdateCardInput } from '../../types';
 export type CardDetailActions = {
   renameCard: (input: { cardId: string; title: string }) => void;
   archiveCard: (cardId: string) => void;
+  restoreCard: (cardId: string) => void;
   deleteCard: (cardId: string) => void;
   createChecklist: (checklist: Checklist) => void;
   renameChecklist: (input: RenameChecklistInput) => void;

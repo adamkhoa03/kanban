@@ -1,5 +1,6 @@
 export { toCard } from './api/cards.api';
 export { AddCardForm } from './components/AddCardForm';
+export { ArchivedCardsDialog } from './components/ArchivedCardsDialog';
 export {
   CardDetailDialog,
   type CardDetailActions,
@@ -13,6 +14,7 @@ export { useDeleteCard } from './hooks/useDeleteCard';
 export { useMoveCard } from './hooks/useMoveCard';
 export { useRenameCard } from './hooks/useRenameCard';
 export { useRepositionCards } from './hooks/useRepositionCards';
+export { useRestoreCard } from './hooks/useRestoreCard';
 export { useUpdateCard } from './hooks/useUpdateCard';
 export {
   archiveCard,
@@ -24,7 +26,7 @@ export {
   updateCard,
   upsertCard,
 } from './reducers';
-export { cardsByList } from './selectors';
+export { archivedCards, cardsByList } from './selectors';
 export type {
   ArchiveCardInput,
   Card,

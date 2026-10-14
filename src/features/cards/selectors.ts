@@ -14,3 +14,10 @@ export function cardsByList(cards: Card[]): Map<string, Card[]> {
   for (const group of groups.values()) group.sort(byPosition);
   return groups;
 }
+
+// Most recently archived first
+export function archivedCards(cards: Card[]): Card[] {
+  return cards
+    .filter((card) => card.archivedAt)
+    .sort((a, b) => (b.archivedAt ?? '').localeCompare(a.archivedAt ?? ''));
+}

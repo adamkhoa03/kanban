@@ -1,4 +1,4 @@
-import { Archive, Plus, Trash2 } from 'lucide-react';
+import { Archive, ArchiveRestore, Plus, Trash2 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 
 import {
@@ -153,17 +153,28 @@ export function Sidebar() {
 
       <Separator className="mt-auto" />
       <div className="flex flex-col items-start gap-1">
-        <Button
-          variant="ghost"
-          size="sm"
-          icon={<Archive />}
-          onClick={() => {
-            actions.archiveCard(card.id);
-            onClose();
-          }}
-        >
-          Archive
-        </Button>
+        {card.archivedAt ? (
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<ArchiveRestore />}
+            onClick={() => actions.restoreCard(card.id)}
+          >
+            Restore
+          </Button>
+        ) : (
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<Archive />}
+            onClick={() => {
+              actions.archiveCard(card.id);
+              onClose();
+            }}
+          >
+            Archive
+          </Button>
+        )}
         <Button
           variant="ghost"
           size="sm"

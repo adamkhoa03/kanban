@@ -77,6 +77,8 @@ function Playground() {
       setBoard((current) =>
         archiveCard(current, { cardId, archivedAt: new Date().toISOString() }),
       ),
+    restoreCard: (cardId) =>
+      setBoard((current) => archiveCard(current, { cardId, archivedAt: null })),
     deleteCard: (cardId) => setBoard((current) => removeCard(current, cardId)),
     openCard: setOpenCardId,
     createChecklist: (checklist) =>

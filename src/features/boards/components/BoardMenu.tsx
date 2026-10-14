@@ -1,4 +1,4 @@
-import { Ellipsis, Pencil, Trash2 } from 'lucide-react';
+import { Archive, Ellipsis, Pencil, Trash2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 
 import {
@@ -27,10 +27,16 @@ import type { Board } from '../types';
 type BoardMenuProps = {
   board: Board;
   onRename: () => void;
+  onShowArchived: () => void;
   onDelete: () => void;
 };
 
-export function BoardMenu({ board, onRename, onDelete }: BoardMenuProps) {
+export function BoardMenu({
+  board,
+  onRename,
+  onShowArchived,
+  onDelete,
+}: BoardMenuProps) {
   const [confirming, setConfirming] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const followUp = useMenuFollowUp();
@@ -56,6 +62,10 @@ export function BoardMenu({ board, onRename, onDelete }: BoardMenuProps) {
           <DropdownMenuItem onSelect={followUp.defer(onRename)}>
             <Pencil />
             Rename board
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={followUp.defer(onShowArchived)}>
+            <Archive />
+            Archived cards
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem

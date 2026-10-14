@@ -3,16 +3,11 @@ import { toast } from '@/lib/toast';
 
 import { cardsApi } from '../api/cards.api';
 import { archiveCard } from '../reducers';
+import { useRestoreCard } from './useRestoreCard';
 
-// Archiving can be undone from its toast; the undo is the same write with
-// archivedAt back to null
+// Can be undone from its toast
 export function useArchiveCard(boardId: string) {
-  const restore = useBoardMutation({
-    boardId,
-    mutationFn: cardsApi.setArchived,
-    reducer: archiveCard,
-    errorMessage: "Couldn't restore card. Try again.",
-  });
+  const restore = useRestoreCard(boardId);
 
   return useBoardMutation({
     boardId,
@@ -22,10 +17,7 @@ export function useArchiveCard(boardId: string) {
     onSuccess: (_result, { cardId }) => {
       toast({
         title: 'Card archived',
-        action: {
-          label: 'Undo',
-          onClick: () => restore.mutate({ cardId, archivedAt: null }),
-        },
+        action: { label: 'Undo', onClick: () => restore.mutate(cardId) },
       });
     },
   });

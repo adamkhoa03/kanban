@@ -1,5 +1,7 @@
+import { Archive } from 'lucide-react';
 import { useEffect } from 'react';
 
+import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent } from '@/components/ui/dialog';
 import type { BoardDetail, CardMeta } from '@/features/boards';
 
@@ -63,6 +65,19 @@ export function CardDetailDialog({
           }}
         >
           <Header />
+          {card.archivedAt && (
+            <div className="flex items-center gap-2 border-b border-amber-6 bg-amber-3 px-4 py-2 text-sm text-amber-11">
+              <Archive className="size-4 shrink-0" />
+              <span className="flex-1">This card is archived.</span>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => actions.restoreCard(card.id)}
+              >
+                Restore
+              </Button>
+            </div>
+          )}
           <div className="grid min-h-0 flex-1 md:grid-cols-[1fr_240px]">
             <div className="flex min-h-40 flex-col gap-6 overflow-y-auto p-4">
               <Description />
