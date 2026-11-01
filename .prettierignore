@@ -1,7 +1,4 @@
 dist
-playwright-report
-test-results
 pnpm-lock.yaml
-storybook-static
 supabase/.branches
 supabase/.temp
