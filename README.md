@@ -6,8 +6,8 @@ ngay khi thao tác, đồng bộ board theo thời gian thực và tối ưu hi�
 card bằng kỹ thuật virtualization.
 
 ##Tài khoản test
-`username/password: user01@demo.com/123456`
-`username/password: user02@demo.com/123456`
+`owner: user01@demo.com/123456`
+`member: user02@demo.com/123456`
 
 Mã nguồn được tổ chức theo feature base architecture, gồm các hàm API, hooks, components, types và
 reducers.
