@@ -14,5 +14,8 @@ const mockFetch = offline
 export const supabase = createClient<Database>(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY,
-  { global: { fetch: mockFetch } },
+  {
+    auth: { detectSessionInUrl: false },
+    global: { fetch: mockFetch },
+  },
 );

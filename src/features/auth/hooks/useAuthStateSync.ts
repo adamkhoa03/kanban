@@ -4,8 +4,7 @@ import { useEffect } from 'react';
 import { authApi } from '../api/auth.api';
 import { authQueries } from '../api/auth.queries';
 
-// Keeps the session query in step with Supabase: sign in, sign out, token
-// refresh and the return from Google all land in the cache from here
+// Keeps the session query in step with Supabase on sign in, sign out and token refresh
 export function useAuthStateSync() {
   const queryClient = useQueryClient();
 

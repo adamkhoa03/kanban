@@ -19,15 +19,6 @@ export const authApi = {
     return data.session;
   },
 
-  // Leaves for Google and comes back to `next` on this site with the session in the URL
-  async signInWithGoogle(next: string): Promise<void> {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: { redirectTo: `${window.location.origin}${next}` },
-    });
-    if (error) throw new ApiError(error.code, error.message);
-  },
-
   async signOut() {
     const { error } = await supabase.auth.signOut();
     if (error) throw new ApiError(error.code, error.message);

@@ -1,10 +1,10 @@
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useContext } from 'react';
 
-import { authQueries } from '../api/auth.queries';
+import { SessionContext } from '../context';
 
-// For signed-in pages: the layout loader has already turned away anyone
-// without a session, so it is always there
+// The layout provides a session only while signed-in pages are mounted.
 export function useSession() {
-  const { data } = useSuspenseQuery(authQueries.session());
-  return { session: data!, user: data!.user };
+  const session = useContext(SessionContext);
+  if (!session) throw new Error('useSession requires a signed-in route.');
+  return { session, user: session.user };
 }
