@@ -1,6 +1,7 @@
 import { useNavigate, useSearchParams } from 'react-router';
 
-import { LoginForm, safeRedirect } from '@/features/auth';
+import { LoginForm } from '@/features/auth/components/LoginForm';
+import { safeRedirect } from '@/features/auth/loaders';
 
 const offline = import.meta.env.DEV && import.meta.env.VITE_API_MOCK === 'true';
 

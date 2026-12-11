@@ -1,9 +1,8 @@
 import type { QueryClient } from '@tanstack/react-query';
 import type { RouteObject } from 'react-router';
 
-import { redirectWhenSignedIn, requireSession } from '@/features/auth';
-import { boardLoader, boardsLoader } from '@/features/boards';
-import { AuthLayout } from '@/pages/layouts/AuthLayout';
+import { redirectWhenSignedIn, requireSession } from '@/features/auth/loaders';
+import { boardLoader, boardsLoader } from '@/features/boards/loaders';
 import { RootErrorBoundary } from '@/pages/layouts/RootErrorBoundary';
 import { RootHydrateFallback, RootLayout } from '@/pages/layouts/RootLayout';
 
@@ -23,7 +22,9 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
         {
           // Layout route without `path`: guards everything below, adds nothing to the URL
           loader: requireSession(queryClient),
-          Component: AuthLayout,
+          lazy: async () => ({
+            Component: (await import('@/pages/layouts/AuthLayout')).AuthLayout,
+          }),
           children: [
             {
               index: true,

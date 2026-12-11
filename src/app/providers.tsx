@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 import { Toaster } from '@/components/ui/toast';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { useAuthStateSync } from '@/features/auth';
+import { useAuthStateSync } from '@/features/auth/hooks/useAuthStateSync';
 
 type ProvidersProps = {
   queryClient: QueryClient;
