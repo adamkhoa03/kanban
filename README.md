@@ -1,57 +1,155 @@
 # Kanban
 
-Ứng dụng quản lý công việc theo mô hình Kanban, xây dựng bằng React 19,
-TypeScript và Supabase. Project kết hợp kéo thả bằng dnd-kit, fractional-indexing, cập nhật giao diện
-ngay khi thao tác, đồng bộ board theo thời gian thực và tối ưu hiển thị danh sách
-card bằng kỹ thuật virtualization.
+[![CI](https://github.com/adamkhoa03/kanban/actions/workflows/ci.yml/badge.svg)](https://github.com/adamkhoa03/kanban/actions/workflows/ci.yml)
 
-##Tài khoản test
-`owner: user01@demo.com/123456`
-`member: user02@demo.com/123456`
+A realtime kanban board built with React 19, TypeScript and Supabase. Boards sync
+between clients as people work, long columns stay fast through virtualisation, and
+cards reorder with a single row write instead of renumbering the column.
 
-Mã nguồn được tổ chức theo feature base architecture, gồm các hàm API, hooks, components, types và
-reducers.
+![A board with three lists and cards in progress](docs/board.png)
+
+**[Live demo](https://kanban-nine-nu.vercel.app)** · sign in with one of the demo
+accounts below.
+
+## Demo accounts
+
+| Role         | Email             | Password |
+| ------------ | ----------------- | -------- |
+| Board owner  | `user01@demo.com` | `123456` |
+| Board member | `user02@demo.com` | `123456` |
+
+Seeded data only — feel free to move things around.
+
+## Features
+
+Thirteen feature modules under `src/features`:
+
+- **Boards and lists** — create, rename and archive; each account gets its own workspace.
+- **Cards** — rich text description (Tiptap), labels, checklists, comments and an
+  activity log.
+- **Drag and drop** — dnd-kit, with keyboard support and screen-reader announcements.
+  Card order uses fractional indexing, so moving a card writes one row rather than
+  renumbering the whole column.
+- **Realtime** — Supabase Realtime broadcasts board changes to every member, shows who
+  else has the board open, and slides cards other people move.
+- **Members and invites** — share a board through an invite link, remove members, leave
+  a board.
+- **Command palette** — keyboard-first navigation with cmdk.
+- **Auth and row level security** — Supabase Auth, with RLS policies on every table so
+  access rules live in the database rather than the client.
+
+![Dragging a card from To do into Doing](docs/drag.gif)
+
+## Tech stack
+
+|                  |                                                           |
+| ---------------- | --------------------------------------------------------- |
+| **Core**         | React 19, TypeScript, Vite, React Router                  |
+| **Server state** | TanStack Query, Supabase JS                               |
+| **Client state** | Zustand                                                   |
+| **UI**           | Tailwind CSS v4, Radix UI, Lucide, cmdk, Tiptap           |
+| **Interaction**  | dnd-kit, TanStack Virtual, fractional-indexing            |
+| **Forms**        | React Hook Form, Zod                                      |
+| **Backend**      | Supabase — Postgres, Auth, Realtime, Row Level Security   |
+| **Tooling**      | ESLint, Prettier, Husky, lint-staged, MSW, GitHub Actions |
+
+## Running locally
+
+Node version is pinned in `.nvmrc`; the project uses pnpm.
+
+```bash
+pnpm install
+cp .env.example .env.local
+pnpm dev
+```
+
+Fill `.env.local` from the Supabase dashboard (Project Settings → API Keys):
+
+```
+VITE_SUPABASE_URL=https://your-project-ref.supabase.co
+VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your_key
+```
+
+### Without a Supabase project
+
+Set `VITE_API_MOCK=true` and every Supabase call is answered in-process from
+`src/mocks` — any URL and key will do. Changes persist in `localStorage` under
+`kanban:mock-db`; clear that key to reseed.
+
+```bash
+VITE_API_MOCK=true pnpm dev
+```
+
+### Scripts
+
+|                  |                                                   |
+| ---------------- | ------------------------------------------------- |
+| `pnpm dev`       | Vite dev server                                   |
+| `pnpm build`     | Type-check and build for production               |
+| `pnpm preview`   | Serve the production build                        |
+| `pnpm lint`      | ESLint                                            |
+| `pnpm typecheck` | `tsc -b`                                          |
+| `pnpm format`    | Prettier                                          |
+| `pnpm db:types`  | Regenerate Supabase types from the linked project |
+
+## Performance
+
+### Long columns
+
+Columns virtualise their cards with TanStack Virtual: only the cards in view, plus six
+either side, are mounted. dnd-kit still gets the full `SortableContext` of ids, so
+dragging within and across a long column works as before, with the mouse and with the
+keyboard.
+
+Measured with React's `<Profiler>` around the board page, on the seeded "Backlog of a
+thousand" board (one column of 990 cards), dev build, Chromium, one run each on a slow
+laptop. Open it with `VITE_API_MOCK=true pnpm dev` at
+`/b/00000000-0000-4000-8000-000000000202`.
+
+|                                          | Plain list | Virtualised |
+| ---------------------------------------- | ---------- | ----------- |
+| Cards mounted                            | 1000       | 18 to 28    |
+| DOM nodes under `<main>`                 | 10,305     | 411         |
+| Mount, `actualDuration`                  | 1,696 ms   | 41 ms       |
+| Measure passes right after mount         | 1,521 ms   | 585 ms      |
+| Re-render when the filter bar is toggled | 1,180 ms   | 160 ms      |
+
+The numbers show the shape of the change rather than an absolute: a single run of a dev
+build on a loaded machine.
+
+### Boot payload
+
+Three files reached into feature barrels (`@/features/auth`, `@/features/boards`).
+A barrel re-exports its whole feature, so the router pulled the signed-in app into
+the chunk that the login route loads. Importing the loaders and components directly,
+and lazy-loading the auth layout, left that code on the routes that use it.
+
+Measured from `pnpm build` as the entry chunk plus the chunks it statically imports:
+
+|                              | Before | After  |
+| ---------------------------- | ------ | ------ |
+| Entry chunk + static imports | 904 kB | 676 kB |
+| Gzipped                      | 273 kB | 202 kB |
+
+The login screen pulls its own form chunk on top of that, so a cold visit to `/login`
+is nearer 800 kB. The gain is in what the router stopped making mandatory, not in the
+login screen alone.
+
+## Project structure
+
+Feature-first: each feature owns its API calls, hooks, components, types and reducers.
 
 ```text
 src/
-  app/          Định tuyến, loaders và providers
-  components/   Các thành phần giao diện dùng chung
-  features/     Board, card, kéo thả, xác thực, realtime và các tính năng liên quan
-  hooks/        Các hook dùng lại cho cập nhật dữ liệu và chỉnh sửa
-  lib/          Supabase client, query client, xử lý lỗi, giao diện và tiện ích
-  mocks/        API giả lập và dữ liệu demo dành cho môi trường phát triển
-  stores/       Trạng thái giao diện dùng chung
-  types/        Kiểu dữ liệu database Supabase
+  app/          Routing, loaders and providers
+  components/   Shared UI components
+  features/     Boards, cards, drag and drop, realtime, auth and the rest
+  hooks/        Reusable hooks for mutations and inline editing
+  lib/          Supabase client, query client, error handling, theme, utilities
+  mocks/        In-process API mocks and demo data
+  stores/       Shared UI state
+  types/        Generated Supabase database types
 supabase/
-  migrations/   Schema, ràng buộc, RLS, hàm và trigger database
-  seed.sql      Dữ liệu mẫu cục bộ
+  migrations/   Schema, constraints, RLS policies, functions and triggers
+  seed.sql      Local sample data
 ```
-
-Công nghệ sử dụng
-
-| Thành phần                             | Công nghệ                                            |
-| -------------------------------------- | ---------------------------------------------------- |
-| Frontend                               | React 19, TypeScript, Vite, React Router             |
-| Dữ liệu server và trạng thái giao diện | TanStack Query, Zustand                              |
-| Kéo thả và lưu thứ tự                  | dnd-kit, fractional-indexing                         |
-| Tối ưu render                          | TanStack Virtual                                     |
-| Backend                                | Supabase Auth, PostgreSQL, Realtime, RLS             |
-| Giao diện                              | Tailwind CSS, Radix UI, Lucide, cmdk                 |
-| Soạn thảo văn bản có định dạng         | Tiptap                                               |
-| Biểu mẫu và kiểm tra đầu vào           | React Hook Form, Zod                                 |
-| Demo cục bộ                            | MSW, localStorage                                    |
-| Chất lượng mã nguồn và CI              | ESLint, Prettier, Husky, lint-staged, GitHub Actions |
-
-### Tổng hợp các tối ưu
-
-| Phần tối ưu              | Cách triển khai                                                                                | Lợi ích                                                |
-| ------------------------ | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| **Hiển thị nhiều card**  | TanStack Virtual chỉ render card trong vùng nhìn thấy và một ít card dự phòng.                 | Giảm số phần tử DOM và công việc render.               |
-| **Tra cứu dữ liệu card** | Dùng `Map` để gom nhãn, người phụ trách và tiến độ checklist theo ID card.                     | Giảm việc duyệt lại dữ liệu cho từng card.             |
-| **Giảm tính toán lặp**   | Dùng `useMemo` cho bộ lọc, dữ liệu hiển thị và bảng tra cứu.                                   | Tái sử dụng kết quả khi đầu vào chưa thay đổi.         |
-| **Cache dữ liệu API**    | TanStack Query quản lý cache; chi tiết board có `staleTime` 30 giây; loaders dùng chung cache. | Hạn chế tải lại dữ liệu còn mới.                       |
-| **Gom truy vấn**         | Lấy board, cột, card và dữ liệu liên quan bằng truy vấn lồng; lấy hồ sơ thành viên theo nhóm.  | Giảm việc gọi API riêng cho từng card hoặc thành viên. |
-| **Tải mã khi cần**       | Lazy loading các trang và trình soạn thảo Tiptap.                                              | Giảm lượng JavaScript phải tải ban đầu.                |
-| **Lưu thứ tự kéo thả**   | Fractional indexing thường chỉ cập nhật bản ghi được di chuyển.                                | Giảm số bản ghi cần ghi vào database.                  |
-| **Xử lý realtime**       | Gom sự kiện trong khoảng 50 ms trước khi cập nhật cache.                                       | Giảm các đợt cập nhật giao diện liên tiếp.             |
-| **Phản hồi thao tác**    | Optimistic updates và khôi phục khi lỗi.                                                       | Người dùng thấy kết quả ngay trong lúc chờ API.        |
